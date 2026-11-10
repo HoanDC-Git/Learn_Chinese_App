@@ -5,3 +5,4 @@ pub mod grammar;
 pub mod srs;
 pub mod config;
 pub mod decomposition;
+pub mod sync;

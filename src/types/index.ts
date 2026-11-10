@@ -133,6 +133,32 @@ export interface SrsStatistics {
   accuracy_rate_trend: number;
 }
 
+export interface SyncConfigView {
+  owner: string;
+  repo: string;
+  path: string;
+  token_set: boolean;
+  configured: boolean;
+}
+
+export interface SaveSyncConfigInput {
+  owner: string;
+  repo: string;
+  path: string;
+  token?: string;
+}
+
+export interface SyncStatus {
+  configured: boolean;
+  exists: boolean;
+  version: number | null;
+  updated_by: string | null;
+  updated_at: string | null;
+  card_count: number;
+  applied_results: number;
+  pushed: boolean;
+}
+
 export type FlashcardRevealStep = "meaning" | "pinyin" | "hanzi";
 
 export type TabId = "review" | "manage" | "dashboard" | "grammar" | "dictionary" | "trash" | "decomposition";

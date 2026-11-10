@@ -7,8 +7,13 @@ mod app;
 use app::state::AppState;
 use domain::config;
 use infra::database::DatabaseManager;
-use infra::commands::{flashcard, dictionary, tts, grammar, srs, config as app_config, decomposition};
+use infra::commands::{flashcard, dictionary, tts, grammar, srs, config as app_config, decomposition, sync as sync_commands};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 use tauri::Manager;
+
+static ALLOW_AUTO_CLOSE: AtomicBool = AtomicBool::new(false);
+static CLOSE_SYNC_RUNNING: AtomicBool = AtomicBool::new(false);
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -55,6 +60,44 @@ async fn main() -> anyhow::Result<()> {
             
             // Clean up any remaining temp files from previous sessions
             infra::commands::tts::cleanup_temp_files();
+
+            // Trước khi đóng app: đợi tối đa 10s để đẩy snapshot mới nhất lên
+            // cloud. Mạng lỗi/chậm thì vẫn đóng bình thường.
+            let close_window = window.clone();
+            let app_handle = app.handle().clone();
+            window.on_window_event(move |event| {
+                if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                    if ALLOW_AUTO_CLOSE.load(Ordering::SeqCst) {
+                        return;
+                    }
+                    api.prevent_close();
+
+                    if CLOSE_SYNC_RUNNING.swap(true, Ordering::SeqCst) {
+                        return;
+                    }
+
+                    let app_handle = app_handle.clone();
+                    let close_window = close_window.clone();
+                    tauri::async_runtime::spawn(async move {
+                        let state = app_handle.state::<AppState>().inner().clone();
+                        if tokio::time::timeout(
+                            Duration::from_secs(10),
+                            sync_commands::auto_sync_on_close(&state),
+                        )
+                        .await
+                        .is_err()
+                        {
+                            log::warn!("Auto-sync on close timed out after 10s");
+                        }
+
+                        ALLOW_AUTO_CLOSE.store(true, Ordering::SeqCst);
+                        if let Err(error) = close_window.close() {
+                            log::warn!("Cannot close window after sync: {error}");
+                        }
+                    });
+                }
+            });
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -94,6 +137,13 @@ async fn main() -> anyhow::Result<()> {
             srs::get_review_plan,
             app_config::get_app_config,
             app_config::save_app_config,
+            sync_commands::sync_get_config,
+            sync_commands::sync_save_config,
+            sync_commands::sync_clear_token,
+            sync_commands::sync_check,
+            sync_commands::sync_pull,
+            sync_commands::sync_push,
+            sync_commands::sync_full,
             decomposition::search_decomposition,
             decomposition::lookup_decomposition,
         ])

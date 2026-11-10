@@ -1,6 +1,6 @@
 import { cn } from "../../lib/utils";
 import { useAppStore, useUiStore } from "../../stores";
-import { BookOpen, Layers, BarChart3, Notebook, Book, Eye, EyeOff, Trash2, Sun, Moon, GitMerge } from "lucide-react";
+import { BookOpen, Layers, BarChart3, Notebook, Book, Eye, EyeOff, Trash2, Sun, Moon, GitMerge, Cloud } from "lucide-react";
 import type { TabId } from "../../types";
 
 const tabs: { id: TabId; label: string; icon: typeof BookOpen }[] = [
@@ -52,7 +52,7 @@ function RailButton({
 }
 
 export function Sidebar() {
-  const { activeTab, setActiveTab } = useAppStore();
+  const { activeTab, setActiveTab, syncOpen, setSyncOpen } = useAppStore();
   const { hoverEnabled, toggleHover, theme, setTheme } = useUiStore();
 
   return (
@@ -82,6 +82,14 @@ export function Sidebar() {
       </nav>
 
       <div className="flex flex-col items-center gap-1 pt-3 border-t border-zinc-800 w-full">
+        <RailButton
+          label="Đồng bộ điện thoại"
+          isActive={syncOpen}
+          onClick={() => setSyncOpen(true)}
+        >
+          <Cloud className={cn("w-5 h-5", syncOpen ? "text-accent-light" : "")} />
+        </RailButton>
+
         <RailButton
           label={theme === "dark" ? "Chế độ tối" : "Chế độ sáng"}
           onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

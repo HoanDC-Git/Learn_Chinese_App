@@ -22,6 +22,16 @@ The project utilizes a hybrid architecture combining **React (Frontend)** and **
 3. **Text-to-Speech (TTS):** Pronunciation support through an automated TTS system with local audio cache management.
 4. **Grammar:** A system to store and manage learned grammar points.
 5. **Soft Delete & Auto Cleanup:** A Trash feature that allows restoring or permanently auto-deleting trashed data after a certain period to optimize the database size.
+6. **Phone Sync via GitHub:** Push the current flashcard snapshot to a private GitHub repo and pull SRS results reviewed on the phone web app. Sync runs automatically on app start/close and can also be triggered from the cloud panel in the sidebar.
+
+## 📱 Phone sync (GitHub private repo)
+
+The desktop app talks to `Learn_Chinese_Web` through a single `sync.json` file in the private repo (default `LearnChineseSync`). Configure owner/repo/path/PAT once in the sidebar **Đồng bộ điện thoại** panel.
+
+- On app start: pull `updated_by: "phone"` results into SQLite.
+- On app close: push a fresh `updated_by: "laptop"` snapshot (max 10s wait).
+- Manual: **Đồng bộ ngay** = pull phone results first, then push the latest snapshot.
+- The PAT needs **Contents: Read and write** on that one repo and is stored only in `data/config.json` on this machine.
 
 ## 📁 Project Directory Structure
 

@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
 import { useSrs } from "../../hooks";
 import { Card } from "../../components/ui/Card";
+import { Button } from "../../components/ui/Button";
 import { Clock } from "../../components/ui/Clock";
-import { BookOpen, Clock as ClockIcon, Target, TrendingUp, BarChart3 } from "lucide-react";
+import { useAppStore } from "../../stores";
+import { BookOpen, Clock as ClockIcon, Target, TrendingUp, BarChart3, Cloud } from "lucide-react";
 import { cn, getMasteryLabel } from "../../lib/utils";
 
 export function DashboardPage() {
   const { statistics, reviewPlan, isLoading } = useSrs();
+  const setSyncOpen = useAppStore((state) => state.setSyncOpen);
 
   // Streak state
   const [streak, setStreak] = useState(0);
@@ -130,7 +133,18 @@ export function DashboardPage() {
           <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Bảng thống kê</h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Theo dõi tiến độ học tập của bạn</p>
         </div>
-        <Clock />
+        <div className="flex items-center gap-3">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setSyncOpen(true)}
+            title="Đồng bộ với web điện thoại"
+          >
+            <Cloud className="w-4 h-4" />
+            <span className="hidden sm:inline">Đồng bộ</span>
+          </Button>
+          <Clock />
+        </div>
       </div>
 
       {/* Scrollable content wrapper */}
