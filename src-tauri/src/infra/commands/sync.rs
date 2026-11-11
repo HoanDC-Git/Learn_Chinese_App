@@ -120,6 +120,11 @@ fn load_gh_config() -> Result<Option<GhConfig>, String> {
     }))
 }
 
+/// Dùng ở close handler để biết có nên hiện overlay "đang đồng bộ" không.
+pub fn sync_is_configured() -> bool {
+    matches!(load_gh_config(), Ok(Some(_)))
+}
+
 fn validate_repo_part(label: &str, value: &str) -> Result<String, String> {
     let value = value.trim();
     if value.is_empty() {
@@ -235,7 +240,7 @@ async fn perform_pull_locked(state: &AppState) -> Result<SyncStatus, String> {
     Ok(status_from_file(&file, applied, false))
 }
 
-/// Push snapshot hiện tại. Trước khi đẩy, luôn kéo kết quả phone mới nhất
+/// Push snapshot 3 ngày tới. Trước khi đẩy, luôn kéo kết quả phone mới nhất
 /// (nếu có) để không ghi đè mất tiến trình vừa học trên điện thoại.
 async fn perform_push_locked(state: &AppState) -> Result<SyncStatus, String> {
     let Some(cfg) = load_gh_config()? else {
@@ -394,8 +399,9 @@ pub async fn auto_sync_on_close(state: &AppState) {
         Ok(Some(_)) => match perform_push_locked(state).await {
             Ok(status) if status.pushed => {
                 log::info!(
-                    "Auto-sync on close: pushed {} cards (v{:?})",
+                    "Auto-sync on close: pushed {} cards due within {} days (v{:?})",
                     status.card_count,
+                    sync_domain::SYNC_WINDOW_DAYS,
                     status.version
                 );
             }

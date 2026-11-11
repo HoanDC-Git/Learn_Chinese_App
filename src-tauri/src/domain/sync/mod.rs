@@ -1,11 +1,15 @@
 use crate::infra::models::Flashcard;
-use chrono::{DateTime, SecondsFormat, Utc};
+use chrono::{DateTime, Duration, SecondsFormat, Utc};
 use serde::{Deserialize, Serialize};
 
 pub mod github;
 
 pub const UPDATED_BY_LAPTOP: &str = "laptop";
 pub const UPDATED_BY_PHONE: &str = "phone";
+
+/// Điện thoại chỉ cần các thẻ sắp đến hạn; gửi cả kho sẽ làm file sync
+/// phình to và tải chậm trên mạng di động.
+pub const SYNC_WINDOW_DAYS: i64 = 3;
 
 const MAX_LEVEL: i32 = 8;
 
@@ -57,12 +61,20 @@ pub fn next_version(now_sec: i64, remote_version: i64) -> i64 {
     now_sec.max(remote_version + 1)
 }
 
-/// Snapshot laptop gửi lên cloud: chỉ gồm thẻ chưa xóa, xóa cờ `remembered`.
+/// Mốc cuối của cửa sổ 3 ngày: thẻ đến hạn trước mốc này mới được gửi.
+pub fn sync_window_cutoff(now: DateTime<Utc>) -> DateTime<Utc> {
+    now + Duration::days(SYNC_WINDOW_DAYS)
+}
+
+/// Snapshot laptop gửi lên cloud: thẻ chưa xóa, chưa có lịch hoặc đến hạn
+/// trong 3 ngày tới; xóa cờ `remembered` để phone tự đánh dấu khi ôn.
 pub fn build_sync_file(cards: &[Flashcard], remote_version: i64) -> SyncFile {
     let now = Utc::now();
+    let cutoff = sync_window_cutoff(now);
     let sync_cards = cards
         .iter()
         .filter(|card| card.deleted_at.is_none())
+        .filter(|card| card.next_review.map_or(true, |next| next <= cutoff))
         .map(|card| SyncCard {
             id: card.id,
             hanzi: card.hanzi.clone(),
@@ -134,6 +146,30 @@ mod tests {
         assert_eq!(file.cards[0].remembered, None);
         assert!(file.version > 42);
         assert_eq!(file.updated_by, UPDATED_BY_LAPTOP);
+    }
+
+    #[test]
+    fn build_only_includes_cards_due_within_three_days() {
+        let now = Utc::now();
+        let card_due_in = |id: i64, days: Option<i64>| {
+            let mut card = flashcard(id, false);
+            card.next_review = days.map(|days| now + Duration::days(days));
+            card
+        };
+
+        let file = build_sync_file(
+            &[
+                card_due_in(1, None),        // thẻ mới, luôn gửi
+                card_due_in(2, Some(-1)),    // quá hạn
+                card_due_in(3, Some(2)),     // trong cửa sổ
+                card_due_in(4, Some(3)),     // đúng biên 3 ngày
+                card_due_in(5, Some(4)),     // ngoài cửa sổ
+            ],
+            0,
+        );
+
+        let ids: Vec<i64> = file.cards.iter().map(|card| card.id).collect();
+        assert_eq!(ids, vec![1, 2, 3, 4]);
     }
 
     #[test]

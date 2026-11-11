@@ -10,7 +10,7 @@ use infra::database::DatabaseManager;
 use infra::commands::{flashcard, dictionary, tts, grammar, srs, config as app_config, decomposition, sync as sync_commands};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 static ALLOW_AUTO_CLOSE: AtomicBool = AtomicBool::new(false);
 static CLOSE_SYNC_RUNNING: AtomicBool = AtomicBool::new(false);
@@ -74,6 +74,12 @@ async fn main() -> anyhow::Result<()> {
 
                     if CLOSE_SYNC_RUNNING.swap(true, Ordering::SeqCst) {
                         return;
+                    }
+
+                    // Báo webview hiện overlay để người dùng biết app đang đẩy
+                    // snapshot thay vì tưởng app bị treo trong lúc chờ mạng.
+                    if sync_commands::sync_is_configured() {
+                        let _ = close_window.emit("sync-closing", ());
                     }
 
                     let app_handle = app_handle.clone();

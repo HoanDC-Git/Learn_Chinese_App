@@ -2,6 +2,7 @@ import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 import { DictionaryPopover } from "../../features/dictionary/components/DictionaryPopover";
 import { SyncPanel } from "../../features/sync/SyncPanel";
+import { SyncClosingOverlay } from "../../features/sync/SyncClosingOverlay";
 import { useUiStore } from "../../stores";
 import type { ReactNode } from "react";
 
@@ -28,6 +29,7 @@ export function Layout({ children }: LayoutProps) {
         />
       )}
       <SyncPanel />
+      <SyncClosingOverlay />
     </div>
   );
 }

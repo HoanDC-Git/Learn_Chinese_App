@@ -32,7 +32,7 @@ sequenceDiagram
     participant Web as Web Phone
 
     Note over App: Bước 1 — Laptop Push
-    App->>DB: Lấy tất cả flashcards (chưa xóa)
+    App->>DB: Lấy flashcards chưa xóa, chưa có lịch hoặc đến hạn trong 3 ngày tới
     App->>GH: Ghi sync.json (version mới, updated_by=laptop)
 
     Note over Web: Bước 2 — Phone Ôn
@@ -139,7 +139,7 @@ reqwest = { version = "0.12", features = ["json", "rustls-tls"] }
 ```rust
 #[tauri::command]
 pub async fn sync_push(state: State<'_, AppState>) -> Result<SyncStatus, String>
-// 1. Đọc tất cả flashcards từ DB
+// 1. Đọc flashcards chưa xóa, chưa có lịch hoặc đến hạn trong 3 ngày tới
 // 2. Đọc sync.json hiện tại từ GitHub (nếu có)
 // 3. Nếu updated_by == "phone" → apply_phone_results trước → update DB
 // 4. Build SyncFile mới (updated_by=laptop) → PUT lên GitHub

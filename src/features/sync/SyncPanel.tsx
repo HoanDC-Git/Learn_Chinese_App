@@ -466,7 +466,8 @@ export function SyncPanel() {
             </Button>
           </div>
           <p className="text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500 text-center">
-            “Đồng bộ ngay” kéo kết quả điện thoại về trước, rồi đẩy bản mới nhất lên cloud.
+            “Đồng bộ ngay” kéo kết quả điện thoại về trước, rồi đẩy các thẻ mới
+            và thẻ đến hạn trong 3 ngày tới lên cloud.
           </p>
         </div>
 
