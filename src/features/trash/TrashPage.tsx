@@ -74,7 +74,7 @@ export function TrashPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-4">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-5">
       <div className="flex items-center justify-between shrink-0 h-14">
         <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Thùng rác</h2>
         <Badge className="bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/50">
@@ -89,7 +89,7 @@ export function TrashPage() {
           <p className="text-center py-8 text-zinc-500 dark:text-zinc-400 shrink-0">Thùng rác trống</p>
         ) : (
           <div className="flex-1 overflow-y-auto scroll-smooth-gpu scrollbar-thin min-h-0 pr-1">
-            <table className="w-full text-sm border-collapse">
+            <table className="w-full text-base border-collapse">
               <thead className="sticky top-0 bg-white dark:bg-zinc-900 z-10 shadow-[0_1px_0_0_rgba(0,0,0,0.05)] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.05)]">
                 <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
                   <th className="text-left py-3 px-3 font-semibold text-zinc-600 dark:text-zinc-300">Chữ Hán</th>
@@ -121,8 +121,8 @@ export function TrashPage() {
                       {item.deleted_at ? new Date(item.deleted_at).toLocaleDateString("vi-VN") : "—"}
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="text-xs flex items-center gap-1 text-amber-500 font-semibold select-none">
-                        <AlertTriangle className="w-3.5 h-3.5" />
+                      <span className="text-sm flex items-center gap-1 text-amber-500 font-semibold select-none">
+                        <AlertTriangle className="w-4 h-4" />
                         {daysUntilDelete(item.auto_delete_at)}
                       </span>
                     </td>
@@ -130,17 +130,17 @@ export function TrashPage() {
                       <div className="flex items-center justify-center gap-2">
                         <button
                           onClick={() => handleRestore(item.id)}
-                          className="p-1.5 rounded-lg transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                          className="p-2 rounded-lg transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
                           title="Khôi phục"
                         >
-                          <RotateCcw className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          <RotateCcw className="w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400" />
                         </button>
                         <button
                           onClick={() => handlePermanentDelete(item.id)}
-                          className="p-1.5 rounded-lg transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          className="p-2 rounded-lg transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/40"
                           title="Xóa vĩnh viễn"
                         >
-                          <Trash2 className="w-4 h-4 text-rose-500 dark:text-rose-400" />
+                          <Trash2 className="w-[18px] h-[18px] text-rose-500 dark:text-rose-400" />
                         </button>
                       </div>
                     </td>

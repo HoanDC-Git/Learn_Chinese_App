@@ -86,17 +86,17 @@ export function DecompositionSearch({
   };
 
   return (
-    <div className="w-[220px] border rounded-xl flex flex-col p-3.5 gap-3.5 shrink-0 overflow-y-auto bg-white dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.02)] backdrop-blur-md scrollbar-thin">
+    <div className="w-[260px] border rounded-xl flex flex-col p-4 gap-4 shrink-0 overflow-y-auto bg-white dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-800/80 shadow-[0_8px_30px_rgb(0,0,0,0.02)] backdrop-blur-md scrollbar-thin">
       {/* Panel header */}
       <div className="flex items-center justify-between">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-500">Tra cứu</h4>
+        <h4 className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-500">Tra cứu</h4>
         {onCollapse && (
           <button
             onClick={onCollapse}
             title="Ẩn thanh tìm kiếm"
             className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-all duration-200 cursor-pointer"
           >
-            <PanelLeftClose className="w-4 h-4" />
+            <PanelLeftClose className="w-[18px] h-[18px]" />
           </button>
         )}
       </div>
@@ -131,9 +131,9 @@ export function DecompositionSearch({
               >
                 <span className="text-xl font-medium text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
                   <span className="font-hanzi text-2xl group-hover:scale-110 transition-transform duration-200">{char.character}</span>{" "}
-                  <span className="text-xs font-mono font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-500">(Chữ đơn)</span>
+                  <span className="text-sm font-mono font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-500">(Chữ đơn)</span>
                 </span>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 group-hover:border-fuchsia-300 dark:group-hover:border-fuchsia-900/50">
+                <span className="text-sm font-semibold px-2 py-0.5 rounded-md bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 group-hover:border-fuchsia-300 dark:group-hover:border-fuchsia-900/50">
                   {char.pinyin || "N/A"}
                 </span>
               </button>
@@ -149,7 +149,7 @@ export function DecompositionSearch({
                 <span className="font-hanzi text-lg font-semibold text-zinc-950 dark:text-zinc-50 group-hover:text-fuchsia-600 dark:group-hover:text-fuchsia-400 transition-colors">
                   {item.word}
                 </span>
-                <div className="flex justify-between text-xs mt-1 text-zinc-500 dark:text-zinc-400 font-sans">
+                <div className="flex justify-between text-sm mt-1 text-zinc-500 dark:text-zinc-400 font-sans">
                   <span>{item.pinyin || ""} | HSK {item.hsk_level || ""}</span>
                   <span className="truncate max-w-[120px] text-right font-medium text-zinc-600 dark:text-zinc-300">{item.meaning_vi || ""}</span>
                 </div>
@@ -162,7 +162,7 @@ export function DecompositionSearch({
       {/* Character selector grid for multi-character word */}
       {wordChars.length > 0 && (
         <Card className="shrink-0 p-3 bg-cyan-500/5 border border-dashed border-cyan-500/30 dark:border-cyan-500/20 rounded-xl flex flex-col">
-          <h4 className="text-xs font-bold mb-2 uppercase tracking-wider text-cyan-600/70 dark:text-cyan-400/70">
+          <h4 className="text-sm font-bold mb-2 uppercase tracking-wider text-cyan-600/70 dark:text-cyan-400/70">
             Chọn chữ để chiết tự:
           </h4>
           <div className="flex flex-wrap gap-1.5 overflow-hidden">
@@ -186,7 +186,7 @@ export function DecompositionSearch({
 
       {/* Quick HSK Characters */}
       <div className="flex flex-col gap-2.5">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-500">Chữ Hán tiêu biểu</h4>
+        <h4 className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-500">Chữ Hán tiêu biểu</h4>
         <div className="grid grid-cols-4 gap-1.5">
           {SAMPLE_CHARS.map((item) => (
             <button
@@ -200,7 +200,7 @@ export function DecompositionSearch({
               title={item.label}
             >
               <span className="font-hanzi text-lg font-bold text-zinc-900 dark:text-zinc-100">{item.char}</span>
-              <span className="text-xs font-sans text-zinc-500 dark:text-zinc-500 truncate max-w-full leading-none mt-0.5">{item.label}</span>
+              <span className="text-sm font-sans text-zinc-500 dark:text-zinc-500 truncate max-w-full leading-none mt-0.5">{item.label}</span>
             </button>
           ))}
         </div>

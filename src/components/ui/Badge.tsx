@@ -30,7 +30,7 @@ export function Badge({ className, variant = "default", children, level, ...prop
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap min-w-[80px]",
+        "inline-flex items-center justify-center px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap min-w-[80px]",
         levelStyle,
         !levelStyle && {
           default: "bg-accent/10 text-accent dark:bg-accent/20 dark:text-accent-light",

@@ -13,8 +13,9 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { getMasteryLabel, filterHanziInput, isHanzi } from "../../../lib/utils";
+import { getMasteryLabel, filterHanziInput } from "../../../lib/utils";
 import { convertPinyin } from "../../../lib/pinyin";
+import { ScriptText } from "../../../components/ui/ScriptText";
 import type { Flashcard } from "../../../types";
 
 
@@ -71,39 +72,24 @@ export const FlashcardRow = memo(function FlashcardRow({
     setEditPinyin(convertPinyin(editHanzi));
   };
 
-  const renderHanziText = (text: string) => {
-    return text.split("").map((char, i) =>
-      isHanzi(char) ? (
-        <span
-          key={i}
-          className="text-2xl font-hanzi select-none"
-        >
-          {char}
-        </span>
-      ) : (
-        <span key={i}>{char}</span>
-      ),
-    );
-  };
-
   return (
     <>
       {isEditing ? (
         <>
-          <td className="py-3 px-1" />
-          <td className="py-3 px-4">
+          <td className="py-3.5 px-1" />
+          <td className="py-3.5 px-4">
             <div className="flex flex-col gap-1.5">
               <Input
                 value={editHanzi}
                 onChange={(e) => setEditHanzi(filterHanziInput(e.target.value))}
-                className="font-hanzi text-base w-full text-zinc-900 dark:text-zinc-100"
+                className="font-mixed text-base w-full text-zinc-900 dark:text-zinc-100"
                 placeholder="Chữ Hán"
               />
               <div className="flex gap-1">
                 <Input
                   value={editPinyin}
                   onChange={(e) => setEditPinyin(e.target.value)}
-                  className="text-sm w-full text-accent dark:text-accent-light font-semibold"
+                  className="text-base w-full text-accent dark:text-accent-light font-semibold"
                   placeholder="Pinyin"
                 />
                 <Button
@@ -118,7 +104,7 @@ export const FlashcardRow = memo(function FlashcardRow({
               </div>
             </div>
           </td>
-          <td className="py-3 px-4">
+          <td className="py-3.5 px-4">
             <Input
               value={editMeaning}
               onChange={(e) => setEditMeaning(e.target.value)}
@@ -126,115 +112,116 @@ export const FlashcardRow = memo(function FlashcardRow({
               placeholder="Nghĩa tiếng Việt"
             />
           </td>
-          <td className="py-3 px-2 text-center">
+          <td className="py-3.5 px-2 text-center">
             <Badge
               level={card.level}
-              className="w-24 justify-center"
+              className="w-28 justify-center"
             >
               {getMasteryLabel(card.level)}
             </Badge>
           </td>
-          <td className="py-3 px-2 text-center text-sm text-zinc-400 dark:text-zinc-500">
+          <td className="py-3.5 px-2 text-center text-sm text-zinc-400 dark:text-zinc-500 hidden xl:table-cell">
             {card.date_added
               ? new Date(card.date_added).toLocaleDateString("vi-VN")
               : "—"}
           </td>
-          <td className="py-3 px-2">
+          <td className="py-3.5 px-2">
             <div className="flex items-center justify-center gap-1.5">
               <button
                 onClick={handleSave}
-                className="p-1.5 rounded-lg transition-all duration-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:scale-110 active:scale-95 cursor-pointer"
+                className="p-2 rounded-lg transition-all duration-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 hover:scale-110 active:scale-95 cursor-pointer"
                 title="Lưu"
               >
-                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <Check className="w-[18px] h-[18px] text-emerald-600 dark:text-emerald-400" />
               </button>
               <button
                 onClick={cancelEdit}
-                className="p-1.5 rounded-lg transition-all duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 dark:text-zinc-500 hover:scale-110 active:scale-95 cursor-pointer"
+                className="p-2 rounded-lg transition-all duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 dark:text-zinc-500 hover:scale-110 active:scale-95 cursor-pointer"
                 title="Hủy"
               >
-                <X className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />
+                <X className="w-[18px] h-[18px] text-zinc-400 dark:text-zinc-500" />
               </button>
             </div>
           </td>
         </>
       ) : (
         <>
-          <td className="py-3 px-1 text-center">
+          <td className="py-3.5 px-1 text-center">
             {isGenerating ? (
-              <Loader2 className="w-5 h-5 animate-spin mx-auto text-accent" />
+              <Loader2 className="w-[22px] h-[22px] animate-spin mx-auto text-accent" />
             ) : hasAudio ? (
               <button
                 onClick={() => onPlayAudio(card.id, card.hanzi)}
-                className="p-1.5 rounded-lg transition-all duration-200 mx-auto flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-accent hover:scale-110 active:scale-95 cursor-pointer"
+                className="p-2 rounded-lg transition-all duration-200 mx-auto flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-accent hover:scale-110 active:scale-95 cursor-pointer"
                 title="Phát âm thanh"
               >
-                <Volume2 className="w-5 h-5" />
+                <Volume2 className="w-[22px] h-[22px]" />
               </button>
             ) : (
               <button
                 onClick={() => onPlayAudio(card.id, card.hanzi)}
-                className="p-1.5 rounded-lg transition-all duration-200 mx-auto flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-accent hover:scale-110 active:scale-95 cursor-pointer"
+                className="p-2 rounded-lg transition-all duration-200 mx-auto flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-accent hover:scale-110 active:scale-95 cursor-pointer"
                 title="Tạo và phát âm thanh"
               >
-                <VolumeX className="w-5 h-5" />
+                <VolumeX className="w-[22px] h-[22px]" />
               </button>
             )}
           </td>
-          <td className="py-3 px-4">
+          <td className="py-3.5 px-4">
             <div className="flex flex-col gap-0.5">
-              <span className="text-zinc-900 dark:text-zinc-100">
-                {renderHanziText(card.hanzi)}
-              </span>
-              <span className="text-sm text-accent dark:text-accent-light font-semibold">
+              <ScriptText
+                text={card.hanzi}
+                className="text-2xl text-zinc-900 dark:text-zinc-100 select-none"
+              />
+              <span className="text-[17px] leading-snug text-accent dark:text-accent-light font-semibold">
                 {card.pinyin || (
                   <span className="text-zinc-400 dark:text-zinc-500">—</span>
                 )}
               </span>
             </div>
           </td>
-          <td className="py-3 px-4 text-base text-zinc-500 dark:text-zinc-300">
+          <td className="py-3.5 px-4 text-base text-zinc-500 dark:text-zinc-300">
             {card.meaning || (
               <span className="text-zinc-400 dark:text-zinc-500">—</span>
             )}
           </td>
-          <td className="py-3 px-2 text-center">
+          <td className="py-3.5 px-2 text-center">
             <Badge
               level={card.level}
-              className="w-24 justify-center"
+              className="w-28 justify-center"
             >
               {getMasteryLabel(card.level)}
             </Badge>
           </td>
-          <td className="py-3 px-2 text-center text-sm text-zinc-400 dark:text-zinc-500">
+          <td className="py-3.5 px-2 text-center text-sm text-zinc-400 dark:text-zinc-500 hidden xl:table-cell">
             {card.date_added
               ? new Date(card.date_added).toLocaleDateString("vi-VN")
               : "—"}
           </td>
-          <td className="py-3 px-2">
+          <td className="py-3.5 px-2">
             <div className="flex items-center justify-center gap-1.5">
               {hasAudio && (
                 <button
                   onClick={() => onDeleteAudio(card.id, card.hanzi)}
-                  className="p-1.5 rounded-lg transition-all duration-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:scale-110 active:scale-95 cursor-pointer"
+                  className="p-2 rounded-lg transition-all duration-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:scale-110 active:scale-95 cursor-pointer"
                   title="Xóa file audio"
                 >
-                  <FileAudio className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                  <FileAudio className="w-[18px] h-[18px] text-rose-600 dark:text-rose-400" />
                 </button>
               )}
               <button
                 onClick={startEdit}
-                className="p-1.5 rounded-lg transition-all duration-200 hover:bg-accent/10 dark:hover:bg-accent/20 text-accent hover:scale-110 active:scale-95 cursor-pointer"
+                className="p-2 rounded-lg transition-all duration-200 hover:bg-accent/10 dark:hover:bg-accent/20 text-accent hover:scale-110 active:scale-95 cursor-pointer"
                 title="Sửa"
               >
-                <Pencil className="w-4 h-4 text-accent" />
+                <Pencil className="w-[18px] h-[18px] text-accent" />
               </button>
               <button
                 onClick={() => onDelete(card.id)}
-                className="p-1.5 rounded-lg transition-all duration-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:scale-110 active:scale-95 cursor-pointer"
+                className="p-2 rounded-lg transition-all duration-200 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:scale-110 active:scale-95 cursor-pointer"
                 title="Xóa thẻ"
               >
-                <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                <Trash2 className="w-[18px] h-[18px] text-rose-600 dark:text-rose-400" />
               </button>
             </div>
           </td>

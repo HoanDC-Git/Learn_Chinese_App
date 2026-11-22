@@ -29,7 +29,7 @@ export function ManageFilters({
   onClearCache,
 }: ManageFiltersProps) {
   return (
-    <div className="flex items-center justify-between mb-3 gap-4 select-none">
+    <div className="flex items-center justify-between mb-4 gap-3 select-none">
       <div className="flex items-center gap-3 flex-1">
         <Search className="w-5 h-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
         <Input
@@ -37,7 +37,7 @@ export function ManageFilters({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           className={cn(
-            "h-10 text-zinc-900 dark:text-zinc-100",
+            "h-11 text-base text-zinc-900 dark:text-zinc-100",
             "font-mixed"
           )}
         />
@@ -45,7 +45,7 @@ export function ManageFilters({
 
       <div className="relative">
         <select
-          className="appearance-none w-48 px-3 py-2 border rounded-xl text-sm pr-8 bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-accent/50 font-sans transition-all duration-200 cursor-pointer"
+          className="appearance-none w-52 h-11 px-3.5 border rounded-xl text-sm pr-9 bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-accent/50 font-sans transition-all duration-200 cursor-pointer"
           value={filterLevel === null ? "" : filterLevel}
           onChange={(e) => {
             onFilterLevelChange(e.target.value === "" ? null : Number(e.target.value));
@@ -70,18 +70,18 @@ export function ManageFilters({
             <span className="text-sm self-center text-zinc-600 dark:text-zinc-300">
               {batchProgress.current} / {batchProgress.total}
             </span>
-            <Button variant="danger" size="sm" onClick={onCancelBatch} className="hover:scale-102 active:scale-98 transition-all duration-200">
+            <Button variant="danger" size="md" onClick={onCancelBatch} className="h-11 hover:scale-102 active:scale-98 transition-all duration-200">
               <StopCircle className="w-4 h-4 mr-1 animate-pulse" />
               Hủy
             </Button>
           </div>
         ) : (
-          <Button variant="secondary" size="sm" onClick={onBatchAudio} className="hover:scale-102 active:scale-98 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 group">
+          <Button variant="secondary" size="md" onClick={onBatchAudio} className="h-11 hover:scale-102 active:scale-98 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all duration-200 group">
             <Volume2 className="w-4 h-4 mr-1 transition-transform duration-200 group-hover:scale-110" />
             Tạo âm thanh
           </Button>
         )}
-        <Button variant="ghost" size="sm" onClick={onClearCache} className="hover:scale-102 active:scale-98 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20 dark:hover:text-rose-400 transition-all duration-200 group">
+        <Button variant="ghost" size="md" onClick={onClearCache} className="h-11 hover:scale-102 active:scale-98 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/20 dark:hover:text-rose-400 transition-all duration-200 group">
           <Trash className="w-4 h-4 mr-1 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-12" />
           Dọn cache
         </Button>

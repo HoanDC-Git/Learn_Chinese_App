@@ -36,7 +36,7 @@ function CustomIcon({ name, className }: CustomIconProps) {
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 -960 960 960"
-      className={cn("w-3 h-3 fill-current inline-block", className)}
+      className={cn("w-3.5 h-3.5 fill-current inline-block", className)}
     >
       <path d={ICON_PATHS[name]} />
     </svg>
@@ -67,12 +67,12 @@ export function Flashcard({
   const [isReady, setIsReady] = useState(false);
   const activeTab = useAppStore((state) => state.activeTab);
 
-  const [meaningFontSizeStep1, setMeaningFontSizeStep1] = useState(20);
-  const [meaningFontSizeStep2, setMeaningFontSizeStep2] = useState(16);
-  const [meaningFontSizeStep3, setMeaningFontSizeStep3] = useState(16);
-  const [pinyinFontSizeStep2, setPinyinFontSizeStep2] = useState(16);
-  const [pinyinFontSizeStep3, setPinyinFontSizeStep3] = useState(12);
-  const [hanziFontSize, setHanziFontSize] = useState(32);
+  const [meaningFontSizeStep1, setMeaningFontSizeStep1] = useState(24);
+  const [meaningFontSizeStep2, setMeaningFontSizeStep2] = useState(18);
+  const [meaningFontSizeStep3, setMeaningFontSizeStep3] = useState(18);
+  const [pinyinFontSizeStep2, setPinyinFontSizeStep2] = useState(20);
+  const [pinyinFontSizeStep3, setPinyinFontSizeStep3] = useState(16);
+  const [hanziFontSize, setHanziFontSize] = useState(48);
 
   // Track previous prop values to reset state immediately during render phase
   const [prevCardId, setPrevCardId] = useState(card.id);
@@ -82,12 +82,12 @@ export function Flashcard({
     setPrevCardId(card.id);
     setPrevRevealStep(revealStep);
     setIsReady(false);
-    setMeaningFontSizeStep1(20);
-    setMeaningFontSizeStep2(16);
-    setMeaningFontSizeStep3(16);
-    setPinyinFontSizeStep2(16);
-    setPinyinFontSizeStep3(12);
-    setHanziFontSize(32);
+    setMeaningFontSizeStep1(24);
+    setMeaningFontSizeStep2(18);
+    setMeaningFontSizeStep3(18);
+    setPinyinFontSizeStep2(20);
+    setPinyinFontSizeStep3(16);
+    setHanziFontSize(48);
   }
 
   useEffect(() => {
@@ -101,43 +101,43 @@ export function Flashcard({
     if (revealStep === "meaning") {
       const charCount = card.meaning?.length || 1;
       const fontSize = Math.max(
-        20,
-        Math.min(36, Math.floor(containerWidth / (charCount * 0.35))),
+        24,
+        Math.min(40, Math.floor(containerWidth / (charCount * 0.35))),
       );
       setMeaningFontSizeStep1(fontSize);
     } else if (revealStep === "pinyin") {
       const meaningCharCount = card.meaning?.length || 1;
       const meaningFontSize = Math.max(
-        16,
-        Math.min(24, Math.floor(containerWidth / (meaningCharCount * 0.35))),
+        18,
+        Math.min(26, Math.floor(containerWidth / (meaningCharCount * 0.35))),
       );
       setMeaningFontSizeStep2(meaningFontSize);
 
       const pinyinCharCount = card.pinyin?.length || 1;
       const pinyinFontSize = Math.max(
-        16,
-        Math.min(32, Math.floor(containerWidth / (pinyinCharCount * 0.52))),
+        20,
+        Math.min(34, Math.floor(containerWidth / (pinyinCharCount * 0.52))),
       );
       setPinyinFontSizeStep2(pinyinFontSize);
     } else if (revealStep === "hanzi") {
       const meaningCharCount = card.meaning?.length || 1;
       const meaningFontSize = Math.max(
-        16,
-        Math.min(20, Math.floor(containerWidth / (meaningCharCount * 0.35))),
+        18,
+        Math.min(24, Math.floor(containerWidth / (meaningCharCount * 0.35))),
       );
       setMeaningFontSizeStep3(meaningFontSize);
 
       const pinyinCharCount = card.pinyin?.length || 1;
       const pinyinFontSize = Math.max(
-        12,
-        Math.min(20, Math.floor(containerWidth / (pinyinCharCount * 0.52))),
+        16,
+        Math.min(24, Math.floor(containerWidth / (pinyinCharCount * 0.52))),
       );
       setPinyinFontSizeStep3(pinyinFontSize);
 
       const hanziCharCount = card.hanzi.length;
       const hanziFontSizeCalculated = Math.max(
-        32,
-        Math.min(96, Math.floor((containerWidth / hanziCharCount) * 0.8)),
+        40,
+        Math.min(108, Math.floor((containerWidth / hanziCharCount) * 0.8)),
       );
       setHanziFontSize(hanziFontSizeCalculated);
     }
@@ -201,7 +201,7 @@ export function Flashcard({
   return (
     <div className="flex flex-col items-center gap-6 w-full max-w-4xl mx-auto animate-slide-up">
       {/* Flashcard Sheet */}
-      <div className="w-full rounded-2xl border p-8 md:p-12 min-h-[440px] md:min-h-[460px] flex items-center justify-center relative bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-300">
+      <div className="w-full rounded-2xl border p-8 md:p-12 min-h-[460px] md:min-h-[480px] flex items-center justify-center relative bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-300">
         {/* Top Header Row of Card */}
         <div className="absolute top-6 left-8 right-8 flex items-center justify-between">
           {onPlayAudio ? (
@@ -211,17 +211,17 @@ export function Flashcard({
                 onPlayAudio();
               }}
               title="Phát âm thanh"
-              className="flex items-center gap-1.5 px-3 py-1.5 -ml-3 text-zinc-400 dark:text-zinc-500 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800/60 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-accent/50"
+              className="flex items-center gap-2 px-3 py-2 -ml-3 text-zinc-400 dark:text-zinc-500 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800/60 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-accent/50"
             >
-              <Volume2 className="w-4 h-4" />
-              <span className="text-xs font-bold tracking-wider">(V)</span>
+              <Volume2 className="w-[18px] h-[18px]" />
+              <span className="text-sm font-bold tracking-wider">(V)</span>
             </button>
           ) : (
             <div /> /* Spacer */
           )}
           <Badge
             level={card.level}
-            className="px-3 py-1 text-[11px]"
+            className="px-3.5 py-1.5"
           >
             {getMasteryLabel(card.level)}
           </Badge>
@@ -290,7 +290,7 @@ export function Flashcard({
               <div className="w-full flex justify-center overflow-hidden py-2">
                 <HanziHover
                   text={card.hanzi}
-                  className="font-hanzi text-center text-zinc-900 dark:text-zinc-100 tracking-wider font-light"
+                  className="text-center text-zinc-900 dark:text-zinc-100 tracking-wider font-light"
                   style={{ fontSize: `${hanziFontSize}px` }}
                 />
               </div>
@@ -303,10 +303,10 @@ export function Flashcard({
           <div className="absolute bottom-4 right-4 z-20">
             <button
               onClick={handleDeleteAudio}
-              className="p-1.5 rounded-lg opacity-35 hover:opacity-100 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
+              className="p-2 rounded-lg opacity-40 hover:opacity-100 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
               title="Xóa âm thanh"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-[18px] h-[18px]" />
             </button>
           </div>
         )}
@@ -318,7 +318,7 @@ export function Flashcard({
           <div className="flex gap-4 animate-fade-in">
             <button
               onClick={onForget}
-              className="relative px-8 py-3 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-3 text-base bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100/80 dark:hover:bg-rose-950/40 hover:scale-[1.02] active:scale-[0.98] text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 cursor-pointer group"
+              className="relative px-8 py-3.5 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-3 text-lg bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100/80 dark:hover:bg-rose-950/40 hover:scale-[1.02] active:scale-[0.98] text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 cursor-pointer group"
             >
               Quên
               <kbd className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-rose-300/50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 text-rose-800 dark:text-rose-400 select-none transition-transform duration-200 group-hover:-translate-x-0.5">
@@ -331,7 +331,7 @@ export function Flashcard({
 
             <button
               onClick={onRemember}
-              className="relative px-8 py-3 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-3 text-base bg-emerald-50 dark:bg-emerald-950/20 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/40 hover:scale-[1.02] active:scale-[0.98] text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/30 cursor-pointer group"
+              className="relative px-8 py-3.5 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-3 text-lg bg-emerald-50 dark:bg-emerald-950/20 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/40 hover:scale-[1.02] active:scale-[0.98] text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/30 cursor-pointer group"
             >
               Nhớ
               <kbd className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-300/50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-400 select-none transition-transform duration-200 group-hover:translate-x-0.5">
@@ -347,7 +347,7 @@ export function Flashcard({
             {canUndo && onUndo && (
               <button
                 onClick={onUndo}
-                className="px-6 py-3 rounded-xl font-medium transition-all duration-200 flex items-center gap-2.5 text-base bg-zinc-50 hover:bg-zinc-100/80 hover:scale-[1.02] active:scale-[0.98] text-zinc-700 border border-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 dark:border-zinc-700 cursor-pointer group"
+                className="px-6 py-3.5 rounded-xl font-medium transition-all duration-200 flex items-center gap-2.5 text-lg bg-zinc-50 hover:bg-zinc-100/80 hover:scale-[1.02] active:scale-[0.98] text-zinc-700 border border-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 dark:border-zinc-700 cursor-pointer group"
                 title="Quay lại thẻ trước"
               >
                 <CustomIcon
@@ -355,7 +355,7 @@ export function Flashcard({
                   className="w-4 h-4 text-zinc-500 dark:text-zinc-400 transition-transform duration-300 group-hover:-rotate-45"
                 />
                 Hoàn tác
-                <kbd className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-500 select-none">
+                <kbd className="inline-flex items-center px-1.5 py-0.5 text-[12px] font-mono rounded-md bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-500 select-none">
                   Ctrl+Z
                 </kbd>
               </button>
@@ -363,10 +363,10 @@ export function Flashcard({
 
             <button
               onClick={onNext}
-              className="px-8 py-3 rounded-xl font-medium transition-all duration-200 flex items-center gap-2.5 text-base bg-accent hover:bg-accent-dark text-white dark:hover:bg-accent-light hover:scale-[1.02] active:scale-[0.98] shadow-sm cursor-pointer group"
+              className="px-8 py-3.5 rounded-xl font-medium transition-all duration-200 flex items-center gap-2.5 text-lg bg-accent hover:bg-accent-dark text-white dark:hover:bg-accent-light hover:scale-[1.02] active:scale-[0.98] shadow-sm cursor-pointer group"
             >
               Bước tiếp
-              <kbd className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded-md bg-white/20 border border-white/20 text-white/90 select-none transition-all duration-200 group-hover:scale-105">
+              <kbd className="inline-flex items-center px-1.5 py-0.5 text-[12px] font-mono rounded-md bg-white/20 border border-white/20 text-white/90 select-none transition-all duration-200 group-hover:scale-105">
                 Space
               </kbd>
             </button>

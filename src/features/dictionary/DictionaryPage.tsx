@@ -90,14 +90,14 @@ export function DictionaryPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-4">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-5">
       <div className="flex items-center justify-between shrink-0 h-14">
         <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
           Từ điển Trung - Việt
         </h2>
       </div>
 
-      <Card variant="outlined" className="shrink-0 py-4 px-6">
+      <Card variant="outlined" className="shrink-0 py-5 px-6">
         <div className="flex gap-4">
           <div className="relative flex-1">
             <Search
@@ -108,20 +108,20 @@ export function DictionaryPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className={cn(
-                "text-xl pl-10 text-zinc-900 dark:text-zinc-100 font-mixed"
+                "h-12 text-xl pl-11 text-zinc-900 dark:text-zinc-100 font-mixed"
               )}
             />
           </div>
           <button
             onClick={handleSort}
             className={cn(
-              "px-4 py-2 rounded-xl border transition-all duration-200 flex items-center gap-2 text-sm font-medium",
+              "px-5 py-2.5 h-12 rounded-xl border transition-all duration-200 flex items-center gap-2 text-base font-medium",
               sortBy === "hsk"
                 ? "bg-accent/10 border-accent/30 text-accent dark:bg-accent/20 dark:text-accent-light"
                 : "bg-white border-zinc-300 text-zinc-600 hover:bg-zinc-50 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700"
             )}
           >
-            <ArrowUpDown className="w-4 h-4" />
+            <ArrowUpDown className="w-[18px] h-[18px]" />
             {sortBy === "hsk" ? "HSK ↑" : "Mặc định"}
           </button>
         </div>
@@ -129,7 +129,7 @@ export function DictionaryPage() {
 
       <Card variant="outlined" className="flex-1 flex flex-col min-h-0 py-4 px-6 overflow-hidden">
         <div className="flex items-center justify-between mb-4 shrink-0">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-base text-zinc-600 dark:text-zinc-400">
             {total} kết quả
             {debouncedQuery && ` cho "${debouncedQuery}"`}
           </p>
@@ -166,16 +166,16 @@ export function DictionaryPage() {
               components={{
                 Footer: () => (
                   <div className="h-16 flex items-center justify-center">
-                    {isLoadingMore && <span className="text-sm text-zinc-500 dark:text-zinc-400">Đang tải thêm...</span>}
+                    {isLoadingMore && <span className="text-base text-zinc-500 dark:text-zinc-400">Đang tải thêm...</span>}
                     {!isLoadingMore && results.length > 0 && results.length >= total && (
-                      <span className="text-sm text-zinc-500 dark:text-zinc-400">Đã hiển thị hết kết quả</span>
+                      <span className="text-base text-zinc-500 dark:text-zinc-400">Đã hiển thị hết kết quả</span>
                     )}
                   </div>
                 )
               }}
               itemContent={(_index, entry) => (
                 <div
-                  className="flex items-start justify-between p-4 mb-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/60 transition-colors"
+                  className="flex items-start justify-between p-5 mb-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 hover:bg-zinc-50/80 dark:hover:bg-zinc-800/60 transition-colors"
                 >
                   <div className="flex-1 flex gap-10">
                     <div className="flex-shrink-0 w-56">
@@ -188,9 +188,9 @@ export function DictionaryPage() {
                         <button
                           onClick={() => speakText(entry.word, 300)}
                           title="Phát âm"
-                          className="p-1 rounded-full text-zinc-400 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                          className="p-2 rounded-full text-zinc-400 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                         >
-                          <Volume2 className="w-4 h-4" />
+                          <Volume2 className="w-[18px] h-[18px]" />
                         </button>
                       </div>
                       {entry.pinyin && (
@@ -203,7 +203,7 @@ export function DictionaryPage() {
                       className="flex-1 border-l pl-6 border-zinc-200 dark:border-zinc-800"
                     >
                       {entry.pos && (
-                        <p className="text-sm italic mb-1 text-zinc-600 dark:text-zinc-400">
+                        <p className="text-base italic mb-1 text-zinc-600 dark:text-zinc-400">
                           {entry.pos}
                         </p>
                       )}

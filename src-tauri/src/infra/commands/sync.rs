@@ -2,9 +2,10 @@ use crate::app::state::AppState;
 use crate::domain::config::{self, DEFAULT_SYNC_PATH};
 use crate::domain::sync::github::{self, GhConfig, GithubError};
 use crate::domain::sync::{
-    self as sync_domain, SyncFile, UPDATED_BY_PHONE,
+    self as sync_domain, SessionLock, SyncFile, UPDATED_BY_LAPTOP, UPDATED_BY_PHONE,
 };
 use crate::infra::models::Flashcard;
+use chrono::Utc;
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -23,6 +24,14 @@ pub struct SyncStatus {
     pub card_count: usize,
     pub applied_results: usize,
     pub pushed: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SessionLockStatus {
+    pub sync_configured: bool,
+    pub acquired: bool,
+    pub held_by: Option<String>,
+    pub expires_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -217,6 +226,62 @@ fn mark_applied_version(version: i64) -> Result<(), String> {
     Ok(())
 }
 
+/// ID ổn định của máy này, tạo một lần rồi lưu vào config.
+fn ensure_client_id() -> Result<String, String> {
+    let mut app = config::get_saved_config();
+    if let Some(id) = app
+        .sync_client_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+    {
+        return Ok(id.to_string());
+    }
+
+    let id = format!(
+        "laptop-{}-{}",
+        Utc::now().timestamp_millis(),
+        std::process::id()
+    );
+    app.sync_client_id = Some(id.clone());
+    config::save_config(&app)?;
+    Ok(id)
+}
+
+/// Hợp các ngày hoàn thành vừa đọc được vào config local.
+fn remember_completed_days(days: &[String]) -> Result<(), String> {
+    if days.is_empty() {
+        return Ok(());
+    }
+
+    let mut app = config::get_saved_config();
+    let merged = sync_domain::merge_completed_days(&app.sync_completed_days, days, None, Utc::now());
+    if merged != app.sync_completed_days {
+        app.sync_completed_days = merged;
+        config::save_config(&app)?;
+    }
+    Ok(())
+}
+
+fn other_lock(
+    file: &SyncFile,
+    client_id: &str,
+    now: chrono::DateTime<Utc>,
+) -> Option<SessionLock> {
+    sync_domain::active_lock(file.session_lock.as_ref(), now)
+        .filter(|lock| lock.client_id != client_id)
+        .cloned()
+}
+
+fn lock_status(acquired: bool, lock: Option<&SessionLock>) -> SessionLockStatus {
+    SessionLockStatus {
+        sync_configured: true,
+        acquired,
+        held_by: lock.map(|lock| lock.device.clone()),
+        expires_at: lock.map(|lock| lock.expires_at.clone()),
+    }
+}
+
 /// Đọc cloud, nhưng không ghi gì lên đó. Nếu cloud là kết quả phone thì áp vào DB.
 async fn perform_pull_locked(state: &AppState) -> Result<SyncStatus, String> {
     let Some(cfg) = load_gh_config()? else {
@@ -240,8 +305,9 @@ async fn perform_pull_locked(state: &AppState) -> Result<SyncStatus, String> {
     Ok(status_from_file(&file, applied, false))
 }
 
-/// Push snapshot 3 ngày tới. Trước khi đẩy, luôn kéo kết quả phone mới nhất
-/// (nếu có) để không ghi đè mất tiến trình vừa học trên điện thoại.
+/// Push snapshot 3 ngày local tới. Trước khi đẩy, luôn kéo kết quả phone mới
+/// nhất (nếu có) để không ghi đè mất tiến trình vừa học trên điện thoại.
+/// Ngày hoàn thành và khóa phiên đang có trên cloud được giữ nguyên.
 async fn perform_push_locked(state: &AppState) -> Result<SyncStatus, String> {
     let Some(cfg) = load_gh_config()? else {
         return Ok(unconfigured_status());
@@ -249,19 +315,30 @@ async fn perform_push_locked(state: &AppState) -> Result<SyncStatus, String> {
 
     let mut remote = github::get_file(&cfg).await.map_err(|e| e.to_string())?;
     let mut remote_version = 0i64;
+    let mut remote_days: Vec<String> = Vec::new();
+    let mut remote_lock: Option<SessionLock> = None;
     let mut applied_results = 0usize;
 
     if let Some(file_remote) = &remote {
         let file = sync_domain::parse_sync_file(&file_remote.text)?;
         remote_version = file.version;
+        remote_days = file.completed_days.clone();
+        remote_lock = file.session_lock.clone();
         if should_apply_phone_results(&file) {
             applied_results += apply_phone_results(state, &file).await?;
             mark_applied_version(file.version)?;
         }
     }
 
+    let local_days = config::get_saved_config().sync_completed_days;
+    let days = sync_domain::merge_completed_days(
+        &remote_days,
+        &local_days,
+        None,
+        Utc::now(),
+    );
     let cards = load_live_cards(state).await?;
-    let file = sync_domain::build_sync_file(&cards, remote_version);
+    let file = sync_domain::build_sync_file(&cards, remote_version, &days, remote_lock);
     let text = serde_json::to_string(&file).map_err(|e| e.to_string())?;
     let message = format!("sync: laptop snapshot v{}", file.version);
 
@@ -274,24 +351,39 @@ async fn perform_push_locked(state: &AppState) -> Result<SyncStatus, String> {
     .await;
 
     match result {
-        Ok(_) => Ok(status_from_file(&file, applied_results, true)),
+        Ok(_) => {
+            remember_completed_days(&days)?;
+            Ok(status_from_file(&file, applied_results, true))
+        }
         Err(GithubError::Conflict) => {
             // Cloud vừa đổi giữa lúc GET và PUT. Lấy bản mới, merge kết quả
-            // phone (nếu có) rồi thử lại đúng một lần.
+            // phone và dấu ngày hoàn thành rồi thử lại đúng một lần.
             remote = github::get_file(&cfg).await.map_err(|e| e.to_string())?;
             let mut retry_version = 0i64;
+            let mut retry_days: Vec<String> = Vec::new();
+            let mut retry_lock: Option<SessionLock> = None;
 
             if let Some(file_remote) = &remote {
                 let fresh = sync_domain::parse_sync_file(&file_remote.text)?;
                 retry_version = fresh.version;
+                retry_days = fresh.completed_days.clone();
+                retry_lock = fresh.session_lock.clone();
                 if should_apply_phone_results(&fresh) {
                     applied_results += apply_phone_results(state, &fresh).await?;
                     mark_applied_version(fresh.version)?;
                 }
             }
 
+            let local_days = config::get_saved_config().sync_completed_days;
+            let retry_days = sync_domain::merge_completed_days(
+                &retry_days,
+                &local_days,
+                None,
+                Utc::now(),
+            );
             let cards = load_live_cards(state).await?;
-            let retry_file = sync_domain::build_sync_file(&cards, retry_version);
+            let retry_file =
+                sync_domain::build_sync_file(&cards, retry_version, &retry_days, retry_lock);
             let retry_text = serde_json::to_string(&retry_file).map_err(|e| e.to_string())?;
             let retry_message = format!("sync: laptop snapshot v{}", retry_file.version);
 
@@ -304,6 +396,7 @@ async fn perform_push_locked(state: &AppState) -> Result<SyncStatus, String> {
             .await
             .map_err(|e| e.to_string())?;
 
+            remember_completed_days(&retry_days)?;
             Ok(status_from_file(&retry_file, applied_results, true))
         }
         Err(error) => Err(error.to_string()),
@@ -327,8 +420,9 @@ pub fn sync_save_config(input: SaveSyncConfigInput) -> Result<SyncConfigView, St
         || app.sync_repo.trim() != repo
         || normalized_path(&app.sync_path) != path;
     if target_changed {
-        // Đổi repo/file thì marker version cũ không còn ý nghĩa.
+        // Đổi repo/file thì marker version và ngày hoàn thành cũ không còn ý nghĩa.
         app.sync_applied_version = None;
+        app.sync_completed_days.clear();
     }
 
     app.sync_owner = owner;
@@ -389,6 +483,185 @@ pub async fn sync_push(state: State<'_, AppState>) -> Result<SyncStatus, String>
 pub async fn sync_full(state: State<'_, AppState>) -> Result<SyncStatus, String> {
     let _guard = SYNC_LOCK.lock().await;
     perform_push_locked(state.inner()).await
+}
+
+/// Lấy khóa phiên trên cloud trước khi bắt đầu ôn. Chưa cấu hình sync thì
+/// trả `acquired: true` để laptop vẫn học offline bình thường.
+#[tauri::command]
+pub async fn sync_acquire_session(
+    state: State<'_, AppState>,
+) -> Result<SessionLockStatus, String> {
+    let Some(cfg) = load_gh_config()? else {
+        return Ok(SessionLockStatus {
+            sync_configured: false,
+            acquired: true,
+            held_by: None,
+            expires_at: None,
+        });
+    };
+
+    let _guard = SYNC_LOCK.lock().await;
+    let client_id = ensure_client_id()?;
+    let mut last_error = String::new();
+
+    for _ in 0..3 {
+        let remote = github::get_file(&cfg).await.map_err(|e| e.to_string())?;
+        let now = Utc::now();
+
+        let (mut file, sha) = match &remote {
+            Some(remote) => (
+                sync_domain::parse_sync_file(&remote.text)?,
+                Some(remote.sha.clone()),
+            ),
+            None => {
+                // Chưa có file: tạo luôn snapshot để phone không thấy file rỗng.
+                let cards = load_live_cards(state.inner()).await?;
+                let local_days = config::get_saved_config().sync_completed_days;
+                (
+                    sync_domain::build_sync_file(&cards, 0, &local_days, None),
+                    None,
+                )
+            }
+        };
+
+        if let Some(lock) = other_lock(&file, &client_id, now) {
+            return Ok(lock_status(false, Some(&lock)));
+        }
+
+        let lock = sync_domain::new_session_lock(&client_id, UPDATED_BY_LAPTOP, now);
+        file.session_lock = Some(lock.clone());
+        let text = serde_json::to_string(&file).map_err(|e| e.to_string())?;
+
+        match github::put_file(
+            &cfg,
+            &text,
+            sha.as_deref(),
+            "sync: laptop session lock",
+        )
+        .await
+        {
+            Ok(_) => {
+                let _ = remember_completed_days(&file.completed_days);
+                return Ok(lock_status(true, Some(&lock)));
+            }
+            Err(GithubError::Conflict) => {
+                // Thiết bị khác vừa ghi; đọc lại và kiểm tra khóa của họ.
+                last_error = GithubError::Conflict.to_string();
+            }
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+
+    Err(format!(
+        "Chưa lấy được khóa phiên do file sync vừa đổi. {last_error}"
+    ))
+}
+
+/// Trả khóa nếu chính laptop đang giữ. Thiết bị khác giữ thì không đụng vào.
+#[tauri::command]
+pub async fn sync_release_session() -> Result<(), String> {
+    let Some(cfg) = load_gh_config()? else {
+        return Ok(());
+    };
+
+    let _guard = SYNC_LOCK.lock().await;
+    let client_id = ensure_client_id()?;
+
+    for _ in 0..3 {
+        let Some(remote) = github::get_file(&cfg).await.map_err(|e| e.to_string())? else {
+            return Ok(());
+        };
+        let mut file = sync_domain::parse_sync_file(&remote.text)?;
+        let owned = file
+            .session_lock
+            .as_ref()
+            .is_some_and(|lock| lock.client_id == client_id);
+        if !owned {
+            return Ok(());
+        }
+
+        file.session_lock = None;
+        let text = serde_json::to_string(&file).map_err(|e| e.to_string())?;
+        match github::put_file(
+            &cfg,
+            &text,
+            Some(remote.sha.as_str()),
+            "sync: release laptop session",
+        )
+        .await
+        {
+            Ok(_) => return Ok(()),
+            Err(GithubError::Conflict) => continue,
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+
+    Err("File sync vừa đổi nên chưa trả được khóa; khóa sẽ tự hết hạn.".to_string())
+}
+
+/// Ghi hôm nay là ngày đã hoàn thành, cả local lẫn cloud (nếu đã cấu hình).
+/// Trả về ngày local dạng YYYY-MM-DD.
+#[tauri::command]
+pub async fn sync_mark_day_completed() -> Result<String, String> {
+    let today = sync_domain::local_day_key(Utc::now());
+
+    {
+        let mut app = config::get_saved_config();
+        let merged = sync_domain::merge_completed_days(
+            &app.sync_completed_days,
+            &[],
+            Some(&today),
+            Utc::now(),
+        );
+        if merged != app.sync_completed_days {
+            app.sync_completed_days = merged;
+            config::save_config(&app)?;
+        }
+    }
+
+    let Some(cfg) = load_gh_config()? else {
+        return Ok(today);
+    };
+
+    let _guard = SYNC_LOCK.lock().await;
+
+    for _ in 0..3 {
+        let Some(remote) = github::get_file(&cfg).await.map_err(|e| e.to_string())? else {
+            return Ok(today);
+        };
+        let mut file = sync_domain::parse_sync_file(&remote.text)?;
+        let local_days = config::get_saved_config().sync_completed_days;
+        let merged = sync_domain::merge_completed_days(
+            &file.completed_days,
+            &local_days,
+            Some(&today),
+            Utc::now(),
+        );
+        if merged == file.completed_days {
+            return Ok(today);
+        }
+
+        file.completed_days = merged.clone();
+        let text = serde_json::to_string(&file).map_err(|e| e.to_string())?;
+        match github::put_file(
+            &cfg,
+            &text,
+            Some(remote.sha.as_str()),
+            "sync: mark laptop day completed",
+        )
+        .await
+        {
+            Ok(_) => {
+                let _ = remember_completed_days(&merged);
+                return Ok(today);
+            }
+            Err(GithubError::Conflict) => continue,
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+
+    // Local đã có dấu ngày; lần push sau sẽ mang lên cloud.
+    Ok(today)
 }
 
 /// Gọi từ sự kiện đóng cửa sổ. Không lỗi nếu chưa cấu hình sync.

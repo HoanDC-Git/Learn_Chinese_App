@@ -47,9 +47,9 @@ export function SyncClosingOverlay() {
           <p className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             Đang đồng bộ trước khi thoát…
           </p>
-          <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-            Đang gửi các thẻ đến hạn trong 3 ngày tới lên GitHub. Ứng dụng sẽ tự
-            đóng khi xong (tối đa 10 giây).
+          <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+            Đang gửi các thẻ đến hạn hôm nay, ngày mai và ngày kia lên GitHub.
+            Ứng dụng sẽ tự đóng khi xong (tối đa 10 giây).
           </p>
         </div>
       </div>

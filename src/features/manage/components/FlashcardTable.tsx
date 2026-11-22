@@ -64,27 +64,27 @@ export function FlashcardTable({
         data={cards}
         fixedHeaderContent={() => (
           <tr className="relative z-10 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-[0_1px_0_0_rgba(0,0,0,0.05)] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.05)]">
-            <th className="bg-white dark:bg-zinc-900 py-3.5 px-1 font-bold text-[11px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 w-14 text-center">
+            <th className="bg-white dark:bg-zinc-900 py-3.5 px-1 font-semibold text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400 w-14 text-center">
             </th>
-            <th className="bg-white dark:bg-zinc-900 py-3.5 px-4 font-bold text-[11px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 w-[30%]">
+            <th className="bg-white dark:bg-zinc-900 py-3.5 px-4 font-semibold text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400 w-[30%]">
               Chữ Hán / Pinyin
             </th>
-            <th className="bg-white dark:bg-zinc-900 py-3.5 px-4 font-bold text-[11px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 w-[40%]">
+            <th className="bg-white dark:bg-zinc-900 py-3.5 px-4 font-semibold text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400 w-[40%]">
               Nghĩa tiếng Việt
             </th>
             <th
-              className="bg-white dark:bg-zinc-900 py-3.5 px-2 font-bold text-[11px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 cursor-pointer select-none hover:text-accent dark:hover:text-accent-light transition-colors duration-200 w-28 text-center"
+              className="bg-white dark:bg-zinc-900 py-3.5 px-2 font-semibold text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400 cursor-pointer select-none hover:text-accent dark:hover:text-accent-light transition-colors duration-200 w-32 text-center"
               onClick={() => onToggleSort("level")}
             >
               Cấp độ{getSortIcon("level")}
             </th>
             <th
-              className="bg-white dark:bg-zinc-900 py-3.5 px-2 font-bold text-[11px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 cursor-pointer select-none hover:text-accent dark:hover:text-accent-light transition-colors duration-200 w-32 text-center"
+              className="bg-white dark:bg-zinc-900 py-3.5 px-2 font-semibold text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400 cursor-pointer select-none hover:text-accent dark:hover:text-accent-light transition-colors duration-200 w-36 text-center hidden xl:table-cell"
               onClick={() => onToggleSort("date_added")}
             >
               Ngày thêm{getSortIcon("date_added")}
             </th>
-            <th className="bg-white dark:bg-zinc-900 py-3.5 px-2 font-bold text-[11px] uppercase tracking-wider text-zinc-400 dark:text-zinc-500 w-32 text-center">
+            <th className="bg-white dark:bg-zinc-900 py-3.5 px-2 font-semibold text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400 w-36 text-center">
               Thao tác
             </th>
           </tr>

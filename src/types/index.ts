@@ -159,6 +159,13 @@ export interface SyncStatus {
   pushed: boolean;
 }
 
+export interface SessionLockStatus {
+  sync_configured: boolean;
+  acquired: boolean;
+  held_by: string | null;
+  expires_at: string | null;
+}
+
 export type FlashcardRevealStep = "meaning" | "pinyin" | "hanzi";
 
 export type TabId = "review" | "manage" | "dashboard" | "grammar" | "dictionary" | "trash" | "decomposition";

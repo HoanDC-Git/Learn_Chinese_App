@@ -54,7 +54,7 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
               value={hanzi}
               onChange={(e) => setHanzi(filterHanziInput(e.target.value))}
               onKeyDown={handleKeyDown}
-              className="font-hanzi text-xl h-11 w-full"
+              className="font-mixed text-[22px] h-12 w-full"
             />
           </div>
           <div className="sm:col-span-3">
@@ -64,13 +64,13 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
                 value={pinyin}
                 onChange={(e) => setPinyin(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="text-sm h-11 text-accent font-semibold flex-1 min-w-0"
+                className="text-base h-12 text-accent font-semibold flex-1 min-w-0"
               />
               <Button
                 variant="secondary"
                 onClick={handleAutoPinyin}
                 title="Tự động tạo pinyin"
-                className="h-11 w-11 p-0 shrink-0"
+                className="h-12 w-12 p-0 shrink-0"
               >
                 <Wand2 className="w-4 h-4" />
               </Button>
@@ -82,14 +82,14 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
               value={meaning}
               onChange={(e) => setMeaning(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="text-sm h-11 w-full"
+              className="text-base h-12 w-full"
             />
           </div>
         </div>
         <Button
           onClick={handleAdd}
           disabled={!hanzi || isSubmitting}
-          className="h-11 w-full lg:w-auto lg:px-6 shrink-0"
+          className="h-12 w-full lg:w-auto lg:px-6 text-base shrink-0"
         >
           <Plus className="w-4 h-4 lg:mr-2" />
           <span className="hidden lg:inline">Thêm thẻ</span>

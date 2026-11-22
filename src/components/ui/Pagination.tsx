@@ -53,7 +53,7 @@ export function Pagination({
         return (
           <div
             key={`ellipsis-${index}`}
-            className="w-9 h-9 flex items-center justify-center text-zinc-400 dark:text-zinc-600 select-none"
+            className="w-10 h-10 flex items-center justify-center text-zinc-400 dark:text-zinc-600 select-none"
           >
             <MoreHorizontal className="w-4 h-4" />
           </div>
@@ -69,7 +69,7 @@ export function Pagination({
           disabled={disabled || isActive}
           onClick={() => handlePageClick(pageNum)}
           className={cn(
-            "w-9 h-9 rounded-md flex items-center justify-center text-sm font-medium select-none",
+            "w-10 h-10 rounded-md flex items-center justify-center text-sm font-medium select-none",
             isActive
               ? "bg-indigo-50 border border-indigo-200 text-indigo-700 shadow-sm dark:bg-indigo-500/10 dark:border-indigo-500/30 dark:text-indigo-400"
               : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors",
@@ -83,12 +83,12 @@ export function Pagination({
   };
 
   return (
-    <div className="flex items-center justify-center gap-1.5 w-full py-4 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm border-t border-zinc-200/50 dark:border-zinc-800/50">
+    <div className="flex items-center justify-center gap-1.5 w-full py-4 bg-white dark:bg-zinc-900 border-t border-zinc-200/70 dark:border-zinc-800/70">
       <button
         disabled={disabled || current === 1}
         onClick={() => handlePageClick(1)}
         className={cn(
-          "w-9 h-9 rounded-md flex items-center justify-center transition-colors select-none text-zinc-500 dark:text-zinc-400",
+          "w-10 h-10 rounded-md flex items-center justify-center transition-colors select-none text-zinc-500 dark:text-zinc-400",
           !disabled && current > 1
             ? "hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
             : "opacity-50 cursor-not-allowed"
@@ -102,7 +102,7 @@ export function Pagination({
         disabled={disabled || current === 1}
         onClick={() => handlePageClick(current - 1)}
         className={cn(
-          "w-9 h-9 rounded-md flex items-center justify-center transition-colors select-none text-zinc-500 dark:text-zinc-400",
+          "w-10 h-10 rounded-md flex items-center justify-center transition-colors select-none text-zinc-500 dark:text-zinc-400",
           !disabled && current > 1
             ? "hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
             : "opacity-50 cursor-not-allowed"
@@ -118,7 +118,7 @@ export function Pagination({
         disabled={disabled || current === total}
         onClick={() => handlePageClick(current + 1)}
         className={cn(
-          "w-9 h-9 rounded-md flex items-center justify-center transition-colors select-none text-zinc-500 dark:text-zinc-400",
+          "w-10 h-10 rounded-md flex items-center justify-center transition-colors select-none text-zinc-500 dark:text-zinc-400",
           !disabled && current < total
             ? "hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
             : "opacity-50 cursor-not-allowed"
@@ -132,7 +132,7 @@ export function Pagination({
         disabled={disabled || current === total}
         onClick={() => handlePageClick(total)}
         className={cn(
-          "w-9 h-9 rounded-md flex items-center justify-center transition-colors select-none text-zinc-500 dark:text-zinc-400",
+          "w-10 h-10 rounded-md flex items-center justify-center transition-colors select-none text-zinc-500 dark:text-zinc-400",
           !disabled && current < total
             ? "hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
             : "opacity-50 cursor-not-allowed"

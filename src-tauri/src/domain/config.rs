@@ -47,6 +47,14 @@ pub struct AppConfig {
     /// những thẻ người dùng vừa ôn trên laptop.
     #[serde(default)]
     pub sync_applied_version: Option<i64>,
+    /// ID ổn định của máy này để phân biệt khóa phiên học của laptop với
+    /// khóa do điện thoại tạo trên cùng file sync.
+    #[serde(default)]
+    pub sync_client_id: Option<String>,
+    /// Các ngày (YYYY-MM-DD, giờ local) laptop đã hoàn thành phiên ôn.
+    /// Web dùng danh sách này để mở khóa ngày kế tiếp.
+    #[serde(default)]
+    pub sync_completed_days: Vec<String>,
 }
 
 impl Default for AppConfig {
@@ -60,6 +68,8 @@ impl Default for AppConfig {
             sync_path: default_sync_path(),
             sync_token: None,
             sync_applied_version: None,
+            sync_client_id: None,
+            sync_completed_days: Vec::new(),
         }
     }
 }
@@ -149,5 +159,7 @@ mod tests {
         assert_eq!(config.sync_path, DEFAULT_SYNC_PATH);
         assert!(config.sync_token.is_none());
         assert!(config.sync_applied_version.is_none());
+        assert!(config.sync_client_id.is_none());
+        assert!(config.sync_completed_days.is_empty());
     }
 }

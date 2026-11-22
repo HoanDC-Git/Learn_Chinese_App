@@ -26,7 +26,7 @@ export function GrammarDetailsHeader({
     <div className="border-b border-zinc-100 dark:border-zinc-800 pb-4 shrink-0 flex items-start justify-between gap-4">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <Badge variant="default" className="font-mono text-xs uppercase tracking-wide">
+          <Badge variant="default" className="font-mono text-sm uppercase tracking-wide">
             {point.code}
           </Badge>
           <Badge className="bg-indigo-50 dark:bg-sky-950/60 text-indigo-700 dark:text-sky-400 border border-indigo-100 dark:border-sky-900/40">
@@ -40,7 +40,7 @@ export function GrammarDetailsHeader({
           {point.title_vi}
         </p>
         {showEnglish && point.title_en && point.title_en !== point.title_vi && (
-          <p className="text-sm text-zinc-500 dark:text-zinc-500">
+          <p className="text-base text-zinc-500 dark:text-zinc-500">
             {point.title_en}
           </p>
         )}
@@ -50,7 +50,7 @@ export function GrammarDetailsHeader({
           <button
             onClick={() => setShowPinyin(!showPinyin)}
             className={cn(
-              "px-2.5 py-1 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer",
+              "px-3 py-1.5 text-sm font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer",
               showPinyin
                 ? "bg-white dark:bg-zinc-900 text-indigo-600 dark:text-sky-400 shadow-sm border border-zinc-200/50 dark:border-zinc-800/50"
                 : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -61,7 +61,7 @@ export function GrammarDetailsHeader({
           <button
             onClick={() => setShowEnglish(!showEnglish)}
             className={cn(
-              "px-2.5 py-1 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer",
+              "px-3 py-1.5 text-sm font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer",
               showEnglish
                 ? "bg-white dark:bg-zinc-900 text-indigo-600 dark:text-sky-400 shadow-sm border border-zinc-200/50 dark:border-zinc-800/50"
                 : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"

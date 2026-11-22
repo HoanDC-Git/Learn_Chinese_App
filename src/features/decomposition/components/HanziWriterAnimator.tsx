@@ -221,7 +221,7 @@ export function HanziWriterAnimator({ character, hex_code }: HanziWriterAnimator
         {quizSuccess && hasAnimation && (
           <div className="absolute inset-0 bg-white/80 dark:bg-zinc-950/80 flex flex-col items-center justify-center gap-1 z-25">
             <CheckCircle className="w-10 h-10 text-emerald-500 animate-bounce" />
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Hoàn thành!</span>
+            <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">Hoàn thành!</span>
           </div>
         )}
       </div>
@@ -263,7 +263,7 @@ export function HanziWriterAnimator({ character, hex_code }: HanziWriterAnimator
           <Button
             variant="secondary"
             size="sm"
-            className="w-full flex items-center justify-center gap-1.5 h-8 text-xs font-semibold"
+            className="w-full flex items-center justify-center gap-1.5 h-8 text-sm font-semibold"
             onClick={handlePlayPause}
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -273,7 +273,7 @@ export function HanziWriterAnimator({ character, hex_code }: HanziWriterAnimator
           <Button
             variant="secondary"
             size="sm"
-            className="w-full flex items-center justify-center gap-1 h-8 text-xs"
+            className="w-full flex items-center justify-center gap-1 h-8 text-sm"
             onClick={handleReset}
           >
             <RotateCcw className="w-3.5 h-3.5" />

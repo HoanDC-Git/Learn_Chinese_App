@@ -3,6 +3,14 @@
 > ✅ **Đã triển khai (2026-11-10).** Phần kế hoạch bên dưới được giữ lại làm
 > tài liệu thiết kế; code thực tế nằm ở `src-tauri/src/domain/sync/`,
 > `src-tauri/src/infra/commands/sync.rs` và `src/features/sync/SyncPanel.tsx`.
+>
+> 🔄 **Cập nhật 2026-11-22:** `sync.json` có thêm `completed_days` (các ngày
+> local `YYYY-MM-DD` đã học xong, giữ 60 ngày) và `session_lock` (khóa mềm 2
+> giờ: `client_id`, `device`, `acquired_at`, `expires_at`). Laptop và web đều
+> phải lấy khóa trước khi mở phiên ôn và trả khóa khi xong, nên hai thiết bị
+> không học cùng lúc. Ghi khóa/ngày hoàn thành không tăng `version`; push dữ
+> liệu vẫn tăng và giữ nguyên hai trường này từ cloud. Snapshot gửi lên gồm
+> hôm nay, ngày mai và ngày kia theo giờ local (mốc cắt là 00:00 ngày thứ ba).
 
 ## Tổng quan tình trạng hiện tại
 

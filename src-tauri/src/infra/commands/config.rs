@@ -22,6 +22,8 @@ pub fn save_app_config(mut config: AppConfig) -> Result<(), String> {
     config.sync_path = saved.sync_path;
     config.sync_token = saved.sync_token;
     config.sync_applied_version = saved.sync_applied_version;
+    config.sync_client_id = saved.sync_client_id;
+    config.sync_completed_days = saved.sync_completed_days;
 
     config::save_config(&config)
 }

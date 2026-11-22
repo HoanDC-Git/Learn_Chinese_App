@@ -1,5 +1,5 @@
 use crate::infra::models::Flashcard;
-use chrono::{DateTime, Duration, SecondsFormat, Utc};
+use chrono::{DateTime, Duration, Local, NaiveDate, SecondsFormat, TimeZone, Utc};
 use serde::{Deserialize, Serialize};
 
 pub mod github;
@@ -8,8 +8,16 @@ pub const UPDATED_BY_LAPTOP: &str = "laptop";
 pub const UPDATED_BY_PHONE: &str = "phone";
 
 /// Điện thoại chỉ cần các thẻ sắp đến hạn; gửi cả kho sẽ làm file sync
-/// phình to và tải chậm trên mạng di động.
+/// phình to và tải chậm trên mạng di động. Cửa sổ là hôm nay, ngày mai và
+/// ngày kia theo giờ local (hết ngày kia là mốc cắt).
 pub const SYNC_WINDOW_DAYS: i64 = 3;
+
+/// Khóa phiên học chỉ có hiệu lực 2 giờ. Nếu thiết bị hết pin hoặc mất mạng
+/// giữa phiên, thiết bị kia vẫn mở khóa được thay vì chờ vô hạn.
+pub const SESSION_LEASE_MINUTES: i64 = 120;
+
+/// Giữ danh sách ngày hoàn thành trong 60 ngày để file sync không phình mãi.
+pub const COMPLETED_DAY_RETENTION_DAYS: i64 = 60;
 
 const MAX_LEVEL: i32 = 8;
 
@@ -32,6 +40,99 @@ pub struct SyncFile {
     pub updated_by: String,
     pub updated_at: String,
     pub cards: Vec<SyncCard>,
+    /// Các ngày local (YYYY-MM-DD) đã hoàn thành phiên ôn, dùng để mở khóa
+    /// dần các ngày trên web. File cũ không có trường này vẫn đọc được.
+    #[serde(default)]
+    pub completed_days: Vec<String>,
+    /// Khóa phiên học dùng chung giữa laptop và điện thoại. `None` nghĩa là
+    /// đang rảnh; khóa hết hạn cũng được coi như rảnh.
+    #[serde(default)]
+    pub session_lock: Option<SessionLock>,
+}
+
+/// Khóa mềm trên cloud để hai thiết bị không cùng mở một phiên ôn.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SessionLock {
+    /// ID ổn định của thiết bị đang giữ khóa.
+    pub client_id: String,
+    /// "laptop" hoặc "phone" để hiển thị cho thiết bị còn lại.
+    pub device: String,
+    pub acquired_at: String,
+    pub expires_at: String,
+}
+
+impl SessionLock {
+    pub fn is_active(&self, now: DateTime<Utc>) -> bool {
+        parse_rfc3339(&self.expires_at).is_some_and(|expires_at| expires_at > now)
+    }
+}
+
+/// Khóa còn hiệu lực, nếu có.
+pub fn active_lock(lock: Option<&SessionLock>, now: DateTime<Utc>) -> Option<&SessionLock> {
+    lock.filter(|lock| lock.is_active(now))
+}
+
+/// Khóa mới cho một phiên bắt đầu lúc `now`.
+pub fn new_session_lock(client_id: &str, device: &str, now: DateTime<Utc>) -> SessionLock {
+    SessionLock {
+        client_id: client_id.to_string(),
+        device: device.to_string(),
+        acquired_at: format_timestamp(now),
+        expires_at: format_timestamp(now + Duration::minutes(SESSION_LEASE_MINUTES)),
+    }
+}
+
+fn parse_rfc3339(value: &str) -> Option<DateTime<Utc>> {
+    DateTime::parse_from_rfc3339(value)
+        .ok()
+        .map(|value| value.with_timezone(&Utc))
+}
+
+fn format_timestamp(value: DateTime<Utc>) -> String {
+    value.to_rfc3339_opts(SecondsFormat::Millis, true)
+}
+
+/// Ngày local của máy đang chạy, dạng YYYY-MM-DD.
+pub fn local_day_key(now: DateTime<Utc>) -> String {
+    now.with_timezone(&Local).format("%Y-%m-%d").to_string()
+}
+
+fn is_day_key(value: &str) -> bool {
+    NaiveDate::parse_from_str(value, "%Y-%m-%d").is_ok()
+}
+
+/// Bỏ ngày sai định dạng, ngày quá cũ; sắp xếp và loại trùng.
+pub fn prune_completed_days(days: &[String], now: DateTime<Utc>) -> Vec<String> {
+    let oldest = (now.with_timezone(&Local).date_naive()
+        - Duration::days(COMPLETED_DAY_RETENTION_DAYS))
+    .format("%Y-%m-%d")
+    .to_string();
+
+    let mut days: Vec<String> = days
+        .iter()
+        .filter(|day| is_day_key(day) && day.as_str() >= oldest.as_str())
+        .cloned()
+        .collect();
+    days.sort();
+    days.dedup();
+    days
+}
+
+/// Hợp ngày hoàn thành từ cloud, từ máy này và (tuỳ chọn) một ngày mới.
+/// Không bao giờ làm mất dấu của thiết bị kia khi push.
+pub fn merge_completed_days(
+    remote: &[String],
+    local: &[String],
+    extra: Option<&str>,
+    now: DateTime<Utc>,
+) -> Vec<String> {
+    let mut merged = Vec::with_capacity(remote.len() + local.len() + 1);
+    merged.extend(remote.iter().cloned());
+    merged.extend(local.iter().cloned());
+    if let Some(day) = extra {
+        merged.push(day.to_string());
+    }
+    prune_completed_days(&merged, now)
 }
 
 /// Kết quả phone trả về cần ghi vào DB laptop.
@@ -61,20 +162,39 @@ pub fn next_version(now_sec: i64, remote_version: i64) -> i64 {
     now_sec.max(remote_version + 1)
 }
 
-/// Mốc cuối của cửa sổ 3 ngày: thẻ đến hạn trước mốc này mới được gửi.
+/// Mốc cuối của cửa sổ 3 ngày local: hết ngày kia (00:00 ngày thứ ba).
 pub fn sync_window_cutoff(now: DateTime<Utc>) -> DateTime<Utc> {
-    now + Duration::days(SYNC_WINDOW_DAYS)
+    let end_of_window = now
+        .with_timezone(&Local)
+        .date_naive()
+        .and_hms_opt(0, 0, 0)
+        .expect("nửa đêm luôn hợp lệ")
+        + Duration::days(SYNC_WINDOW_DAYS);
+
+    Local
+        .from_local_datetime(&end_of_window)
+        .earliest()
+        .map(|cutoff| cutoff.with_timezone(&Utc))
+        // DST hiếm khi làm mất nửa đêm; khi đó lùi về đúng 3 ngày.
+        .unwrap_or_else(|| now + Duration::days(SYNC_WINDOW_DAYS))
 }
 
 /// Snapshot laptop gửi lên cloud: thẻ chưa xóa, chưa có lịch hoặc đến hạn
-/// trong 3 ngày tới; xóa cờ `remembered` để phone tự đánh dấu khi ôn.
-pub fn build_sync_file(cards: &[Flashcard], remote_version: i64) -> SyncFile {
+/// trong cửa sổ 3 ngày local; xóa cờ `remembered` để phone tự đánh dấu khi ôn.
+pub fn build_sync_file(
+    cards: &[Flashcard],
+    remote_version: i64,
+    completed_days: &[String],
+    session_lock: Option<SessionLock>,
+) -> SyncFile {
     let now = Utc::now();
     let cutoff = sync_window_cutoff(now);
     let sync_cards = cards
         .iter()
-        .filter(|card| card.deleted_at.is_none())
-        .filter(|card| card.next_review.map_or(true, |next| next <= cutoff))
+        .filter(|card| {
+            card.deleted_at.is_none()
+                && card.next_review.map_or(true, |next| next < cutoff)
+        })
         .map(|card| SyncCard {
             id: card.id,
             hanzi: card.hanzi.clone(),
@@ -89,8 +209,11 @@ pub fn build_sync_file(cards: &[Flashcard], remote_version: i64) -> SyncFile {
     SyncFile {
         version: next_version(now.timestamp(), remote_version),
         updated_by: UPDATED_BY_LAPTOP.to_string(),
-        updated_at: now.to_rfc3339_opts(SecondsFormat::Millis, true),
+        updated_at: format_timestamp(now),
         cards: sync_cards,
+        completed_days: prune_completed_days(completed_days, now),
+        // Chỉ giữ khóa còn hạn; khóa hết hạn tự biến mất khỏi file.
+        session_lock: session_lock.filter(|lock| lock.is_active(now)),
     }
 }
 
@@ -140,16 +263,23 @@ mod tests {
 
     #[test]
     fn build_excludes_deleted_and_clears_remembered() {
-        let file = build_sync_file(&[flashcard(1, false), flashcard(2, true)], 42);
+        let file = build_sync_file(
+            &[flashcard(1, false), flashcard(2, true)],
+            42,
+            &[],
+            None,
+        );
         assert_eq!(file.cards.len(), 1);
         assert_eq!(file.cards[0].id, 1);
         assert_eq!(file.cards[0].remembered, None);
         assert!(file.version > 42);
         assert_eq!(file.updated_by, UPDATED_BY_LAPTOP);
+        assert!(file.completed_days.is_empty());
+        assert!(file.session_lock.is_none());
     }
 
     #[test]
-    fn build_only_includes_cards_due_within_three_days() {
+    fn build_only_includes_cards_due_within_three_local_days() {
         let now = Utc::now();
         let card_due_in = |id: i64, days: Option<i64>| {
             let mut card = flashcard(id, false);
@@ -159,17 +289,110 @@ mod tests {
 
         let file = build_sync_file(
             &[
-                card_due_in(1, None),        // thẻ mới, luôn gửi
-                card_due_in(2, Some(-1)),    // quá hạn
-                card_due_in(3, Some(2)),     // trong cửa sổ
-                card_due_in(4, Some(3)),     // đúng biên 3 ngày
-                card_due_in(5, Some(4)),     // ngoài cửa sổ
+                card_due_in(1, None),     // thẻ mới, luôn gửi
+                card_due_in(2, Some(-1)), // quá hạn
+                card_due_in(3, Some(2)),  // trong cửa sổ
+                card_due_in(4, Some(4)),  // ngoài cửa sổ
             ],
             0,
+            &[],
+            None,
         );
 
         let ids: Vec<i64> = file.cards.iter().map(|card| card.id).collect();
-        assert_eq!(ids, vec![1, 2, 3, 4]);
+        assert_eq!(ids, vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn window_cutoff_is_start_of_day_after_tomorrow_local() {
+        let now = DateTime::parse_from_rfc3339("2026-11-22T05:00:00Z")
+            .unwrap()
+            .with_timezone(&Utc);
+        let cutoff = sync_window_cutoff(now).with_timezone(&Local);
+        let expected = Local
+            .with_ymd_and_hms(2026, 11, 25, 0, 0, 0)
+            .earliest()
+            .unwrap();
+        assert_eq!(cutoff, expected);
+    }
+
+    #[test]
+    fn old_file_without_new_fields_still_parses() {
+        let json = r#"{
+            "version": 10,
+            "updated_by": "phone",
+            "updated_at": "2026-11-09T16:00:00Z",
+            "cards": []
+        }"#;
+        let file = parse_sync_file(json).unwrap();
+        assert!(file.completed_days.is_empty());
+        assert!(file.session_lock.is_none());
+    }
+
+    #[test]
+    fn parses_web_session_lock_and_completed_days() {
+        let json = r#"{
+            "version": 10,
+            "updated_by": "phone",
+            "updated_at": "2026-11-22T05:00:00.000Z",
+            "cards": [],
+            "completed_days": ["2026-11-22"],
+            "session_lock": {
+                "client_id": "phone-abc",
+                "device": "phone",
+                "acquired_at": "2026-11-22T05:00:00.000Z",
+                "expires_at": "2099-01-01T00:00:00.000Z"
+            }
+        }"#;
+        let file = parse_sync_file(json).unwrap();
+        assert_eq!(file.completed_days, vec!["2026-11-22"]);
+        let lock = file.session_lock.unwrap();
+        assert_eq!(lock.device, UPDATED_BY_PHONE);
+        assert!(lock.is_active(Utc::now()));
+    }
+
+    #[test]
+    fn prunes_and_merges_completed_days() {
+        let now = Utc::now();
+        let today = now.with_timezone(&Local).date_naive();
+        let key = |offset: i64| (today + Duration::days(offset)).format("%Y-%m-%d").to_string();
+        let days = vec![
+            key(-1),
+            key(-1),
+            key(-61), // quá 60 ngày
+            "not-a-day".to_string(),
+            key(0),
+        ];
+
+        let pruned = prune_completed_days(&days, now);
+        assert_eq!(pruned, vec![key(-1), key(0)]);
+
+        let merged = merge_completed_days(&pruned, &[key(-2)], Some(key(1).as_str()), now);
+        assert_eq!(merged, vec![key(-2), key(-1), key(0), key(1)]);
+    }
+
+    #[test]
+    fn session_lock_expires_after_lease() {
+        let now = Utc::now();
+        let lock = new_session_lock("abc", UPDATED_BY_LAPTOP, now);
+        assert!(lock.is_active(now));
+        assert!(lock.is_active(now + Duration::minutes(SESSION_LEASE_MINUTES - 1)));
+        assert!(!lock.is_active(now + Duration::minutes(SESSION_LEASE_MINUTES)));
+
+        let built = build_sync_file(&[], 0, &[], Some(lock.clone()));
+        assert_eq!(built.session_lock.as_ref(), Some(&lock));
+
+        let expired = build_sync_file(
+            &[],
+            0,
+            &[],
+            Some(new_session_lock(
+                "abc",
+                UPDATED_BY_LAPTOP,
+                now - Duration::minutes(SESSION_LEASE_MINUTES + 1),
+            )),
+        );
+        assert!(expired.session_lock.is_none());
     }
 
     #[test]
@@ -240,10 +463,12 @@ mod tests {
         let file = parse_sync_file(json).unwrap();
         assert_eq!(file.cards[0].next_review.unwrap().timestamp_millis(), 1_794_441_600_456);
 
-        let built = build_sync_file(&[flashcard(1, false)], file.version);
+        let built = build_sync_file(&[flashcard(1, false)], file.version, &[], None);
         let text = serde_json::to_string(&built).unwrap();
         assert!(text.contains("\"remembered\":null"));
         assert!(text.contains("\"updated_by\":\"laptop\""));
+        assert!(text.contains("\"completed_days\":[]"));
+        assert!(text.contains("\"session_lock\":null"));
         parse_sync_file(&text).unwrap();
     }
 }

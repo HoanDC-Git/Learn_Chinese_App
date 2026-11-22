@@ -59,7 +59,7 @@ export function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex flex-col min-h-0 space-y-4">
+      <div className="flex-1 flex flex-col min-h-0 space-y-5">
         <div className="h-14 bg-zinc-200 dark:bg-zinc-800 rounded-xl animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
@@ -126,21 +126,21 @@ export function DashboardPage() {
   const yAxisValues = [roundedMax, (roundedMax * 3) / 4, roundedMax / 2, roundedMax / 4, 0];
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-4">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-5">
       {/* Header section with Dynamic DateTime */}
       <div className="flex items-center justify-between shrink-0 h-14">
         <div className="flex flex-col justify-center">
           <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Bảng thống kê</h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">Theo dõi tiến độ học tập của bạn</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">Theo dõi tiến độ học tập của bạn</p>
         </div>
         <div className="flex items-center gap-3">
           <Button
             variant="secondary"
-            size="sm"
+            size="md"
             onClick={() => setSyncOpen(true)}
             title="Đồng bộ với web điện thoại"
           >
-            <Cloud className="w-4 h-4" />
+            <Cloud className="w-[18px] h-[18px]" />
             <span className="hidden sm:inline">Đồng bộ</span>
           </Button>
           <Clock />
@@ -148,7 +148,7 @@ export function DashboardPage() {
       </div>
 
       {/* Scrollable content wrapper */}
-      <div className="flex-1 overflow-y-auto min-h-0 space-y-4 pr-1">
+      <div className="flex-1 overflow-y-auto min-h-0 space-y-5 pr-1">
         {/* 4 Core Statistics Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {stats.map((stat) => {
@@ -168,14 +168,14 @@ export function DashboardPage() {
                       <Icon className={cn("w-6 h-6", stat.highlight ? "text-amber-500" : "text-zinc-500 dark:text-zinc-400")} />
                     </div>
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500">{stat.label}</p>
-                      <p className="text-2xl font-bold mt-0.5 text-zinc-900 dark:text-zinc-100">{stat.value}</p>
+                      <p className="text-sm font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{stat.label}</p>
+                      <p className="text-3xl font-bold mt-0.5 text-zinc-900 dark:text-zinc-100">{stat.value}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom trend info */}
-                <div className="mt-4 flex items-center gap-1 text-xs">
+                <div className="mt-4 flex items-center gap-1 text-sm">
                   {stat.trend}
                 </div>
               </Card>
@@ -188,7 +188,7 @@ export function DashboardPage() {
           {/* Progress By Level */}
           <Card variant="flat" className="p-5 xl:col-span-2 flex flex-col justify-between">
             <div>
-              <h3 className="text-lg font-bold mb-5 flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-xl font-bold mb-5 flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
                 <BarChart3 className="w-5 h-5 text-accent" />
                 Tiến độ theo cấp độ
               </h3>
@@ -201,10 +201,10 @@ export function DashboardPage() {
                   { label: "Tinh thông", value: statistics.mastered_cards, color: "bg-accent" },
                 ].map((level) => (
                   <div key={level.label} className="flex items-center gap-4 group">
-                    <span className="w-20 text-sm font-medium text-zinc-500 dark:text-zinc-400">{level.label}</span>
-                    <div className="flex-1 rounded-full h-2 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                    <span className="w-24 text-base font-medium text-zinc-500 dark:text-zinc-400">{level.label}</span>
+                    <div className="flex-1 rounded-full h-2.5 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                       <div
-                        className={cn(level.color, "h-2 rounded-full transition-all duration-500")}
+                        className={cn(level.color, "h-2.5 rounded-full transition-all duration-500")}
                         style={{
                           width: `${
                             statistics.total_cards > 0
@@ -214,7 +214,7 @@ export function DashboardPage() {
                         }}
                       />
                     </div>
-                    <span className="w-12 text-sm text-right font-semibold text-zinc-500 dark:text-zinc-400">{level.value}</span>
+                    <span className="w-14 text-base text-right font-semibold text-zinc-500 dark:text-zinc-400">{level.value}</span>
                   </div>
                 ))}
               </div>
@@ -226,13 +226,13 @@ export function DashboardPage() {
             <div>
               <div className="flex items-center gap-2 mb-6">
                 <BarChart3 className="w-5 h-5 text-accent" />
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">Kế hoạch ôn tập 7 ngày tới</h3>
+                <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">Kế hoạch ôn tập 7 ngày tới</h3>
               </div>
 
               <div className="flex flex-col h-56 justify-between">
                 <div className="flex items-stretch gap-4 h-40">
                   {/* Y Axis Labels */}
-                  <div className="flex flex-col justify-between text-xs font-medium text-zinc-400 dark:text-zinc-500 h-[136px] pr-2 w-8 text-right select-none">
+                  <div className="flex flex-col justify-between text-sm font-medium text-zinc-400 dark:text-zinc-500 h-[136px] pr-2 w-10 text-right select-none">
                     {yAxisValues.map((val) => (
                       <span key={val}>{val}</span>
                     ))}
@@ -254,7 +254,7 @@ export function DashboardPage() {
                         return (
                           <div key={day.date} className="flex-1 flex flex-col items-center justify-end h-full group/bar cursor-default">
                             {/* Value Label above Bar */}
-                            <span className="text-xs font-bold mb-1 text-zinc-900 dark:text-zinc-100 opacity-80 group-hover/bar:opacity-100 group-hover/bar:scale-110 transition-all duration-200">
+                            <span className="text-sm font-bold mb-1 text-zinc-900 dark:text-zinc-100 opacity-80 group-hover/bar:opacity-100 group-hover/bar:scale-110 transition-all duration-200">
                               {day.count}
                             </span>
 
@@ -276,10 +276,10 @@ export function DashboardPage() {
                 <div className="flex items-start gap-2 sm:gap-4 pl-12 select-none">
                   {reviewPlan.map((day) => (
                     <div key={day.date} className="flex-1 flex flex-col items-center text-center">
-                      <span className="text-xs sm:text-sm font-semibold whitespace-nowrap text-zinc-500 dark:text-zinc-400">
+                      <span className="text-sm font-semibold whitespace-nowrap text-zinc-500 dark:text-zinc-400">
                         {day.day_label}
                       </span>
-                      <span className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">
+                      <span className="text-sm text-zinc-400 dark:text-zinc-500 mt-0.5">
                         {day.date.split('-').slice(1).reverse().join('/')}
                       </span>
                     </div>

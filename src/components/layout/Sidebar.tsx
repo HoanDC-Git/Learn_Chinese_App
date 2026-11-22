@@ -27,7 +27,6 @@ function RailButton({
   return (
     <button
       onClick={onClick}
-      title={label}
       aria-label={label}
       className={cn(
         "group relative w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer",

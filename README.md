@@ -31,7 +31,9 @@ The desktop app talks to `Learn_Chinese_Web` through a single `sync.json` file i
 - On app start: pull `updated_by: "phone"` results into SQLite.
 - On app close: push a fresh `updated_by: "laptop"` snapshot (max 10s wait, with an on-screen syncing overlay).
 - Manual: **Đồng bộ ngay** = pull phone results first, then push the latest snapshot.
-- The snapshot only contains new cards and cards due within the next 3 days, not the whole library.
+- The snapshot only contains new cards and cards due today, tomorrow or the day after tomorrow (local time), not the whole library.
+- Before a review session the app takes a 2-hour session lock in `sync.json`; the web app must do the same, so the two devices cannot study at the same time. The lock is released when the last card is graded (or expires automatically).
+- The app also publishes `completed_days` (local `YYYY-MM-DD`) so the web app can unlock tomorrow and the day after tomorrow in order.
 - The PAT needs **Contents: Read and write** on that one repo and is stored only in `data/config.json` on this machine.
 
 ## 📁 Project Directory Structure

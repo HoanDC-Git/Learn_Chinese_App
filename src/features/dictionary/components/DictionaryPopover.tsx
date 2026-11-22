@@ -146,7 +146,7 @@ export function DictionaryPopover({
               {result.hsk_level && (
                 <span
                   className={cn(
-                    "px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0",
+                    "px-2.5 py-0.5 rounded-full text-sm font-semibold shrink-0",
                     getHskBadgeColor(result.hsk_level),
                   )}
                 >
@@ -160,14 +160,14 @@ export function DictionaryPopover({
             </p>
 
             {result.pos && (
-              <p className="text-xs mb-2 italic text-zinc-400 dark:text-zinc-500">
+              <p className="text-sm mb-2 italic text-zinc-400 dark:text-zinc-500">
                 {result.pos}
               </p>
             )}
 
             {result.meaning_vi && (
               <div className="mb-0.5">
-                <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                <span className="text-sm text-zinc-400 dark:text-zinc-500">
                   VI{" "}
                 </span>
                 <span className="text-sm text-zinc-700 dark:text-zinc-300">
@@ -178,7 +178,7 @@ export function DictionaryPopover({
 
             {result.meaning_en && (
               <div>
-                <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                <span className="text-sm text-zinc-400 dark:text-zinc-500">
                   EN{" "}
                 </span>
                 <span className="text-sm text-zinc-700 dark:text-zinc-300">

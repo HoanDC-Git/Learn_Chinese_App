@@ -34,10 +34,6 @@ export function useFlashcards() {
     staleTime: 0,
   });
 
-  const fetchRandomCards = async (limit: number) => {
-    return invoke<Flashcard[]>("get_random_flashcards", { limit });
-  };
-
   const searchFlashcards = useCallback(async (req: FlashcardSearchRequest) => {
     return invoke<FlashcardSearchResult>("search_flashcards", { req });
   }, []);
@@ -82,7 +78,6 @@ export function useFlashcards() {
     allCards: allCards || [],
     isLoadingDue,
     isLoadingAll,
-    fetchRandomCards,
     searchFlashcards,
     createFlashcard: createMutation.mutateAsync,
     updateFlashcard: updateMutation.mutateAsync,

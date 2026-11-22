@@ -108,7 +108,6 @@ async fn main() -> anyhow::Result<()> {
         })
         .invoke_handler(tauri::generate_handler![
             flashcard::get_due_flashcards,
-            flashcard::get_random_flashcards,
             flashcard::get_all_flashcards,
             flashcard::search_flashcards,
             flashcard::create_flashcard,
@@ -150,6 +149,9 @@ async fn main() -> anyhow::Result<()> {
             sync_commands::sync_pull,
             sync_commands::sync_push,
             sync_commands::sync_full,
+            sync_commands::sync_acquire_session,
+            sync_commands::sync_release_session,
+            sync_commands::sync_mark_day_completed,
             decomposition::search_decomposition,
             decomposition::lookup_decomposition,
         ])

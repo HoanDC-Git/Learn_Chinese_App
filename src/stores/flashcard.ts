@@ -7,7 +7,6 @@ interface FlashcardStore {
   currentIndex: number;
   revealStep: FlashcardRevealStep;
   sessionActive: boolean;
-  cramMode: boolean;
   rememberedCount: number;
   forgottenCount: number;
   completedIds: Set<number>;
@@ -18,7 +17,7 @@ interface FlashcardStore {
     remembered: boolean;
   } | null;
 
-  startSession: (cards: Flashcard[], cramMode?: boolean) => void;
+  startSession: (cards: Flashcard[]) => void;
   endSession: () => void;
   nextStep: () => void;
   recordResult: (remembered: boolean) => void;
@@ -32,20 +31,18 @@ export const useFlashcardStore = create<FlashcardStore>((set) => ({
   currentIndex: 0,
   revealStep: "meaning",
   sessionActive: false,
-  cramMode: false,
   rememberedCount: 0,
   forgottenCount: 0,
   completedIds: new Set(),
   lastReview: null,
 
-  startSession: (cards, cramMode = false) =>
+  startSession: (cards) =>
     set({
       sessionCards: cards,
       initialTotal: cards.length,
       currentIndex: 0,
       revealStep: "meaning",
       sessionActive: true,
-      cramMode,
       rememberedCount: 0,
       forgottenCount: 0,
       completedIds: new Set(),
@@ -59,7 +56,6 @@ export const useFlashcardStore = create<FlashcardStore>((set) => ({
       currentIndex: 0,
       revealStep: "meaning",
       sessionActive: false,
-      cramMode: false,
       rememberedCount: 0,
       forgottenCount: 0,
       completedIds: new Set(),

@@ -29,7 +29,7 @@ export function GrammarPageHeader({
               onResetSelection();
             }}
             className={cn(
-              "px-2.5 py-1 text-xs font-semibold rounded-md transition-all duration-200 ease-in-out border whitespace-nowrap cursor-pointer",
+              "px-3 py-1.5 text-sm font-semibold rounded-md transition-all duration-200 ease-in-out border whitespace-nowrap cursor-pointer",
               activeLevel === lvl
                 ? "bg-white dark:bg-zinc-900 text-indigo-600 dark:text-sky-400 shadow-sm border-zinc-200/50 dark:border-zinc-800/50"
                 : "bg-white/0 dark:bg-zinc-900/0 border-zinc-200/0 dark:border-zinc-800/0 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/45 dark:hover:bg-zinc-800/45"

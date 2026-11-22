@@ -22,26 +22,6 @@ pub async fn get_due_flashcards(state: State<'_, AppState>) -> Result<Vec<Flashc
 }
 
 #[tauri::command]
-pub async fn get_random_flashcards(
-    state: State<'_, AppState>,
-    limit: i64,
-) -> Result<Vec<Flashcard>, String> {
-    let cache = state.flashcards_cache.read().map_err(|e| e.to_string())?;
-    let mut all: Vec<Flashcard> = cache.iter().filter(|c| c.deleted_at.is_none()).cloned().collect();
-    drop(cache);
-
-    use rand::seq::SliceRandom;
-    all.shuffle(&mut rand::thread_rng());
-
-    let limit = limit as usize;
-    if all.len() > limit {
-        all.truncate(limit);
-    }
-
-    Ok(all)
-}
-
-#[tauri::command]
 pub async fn get_all_flashcards(state: State<'_, AppState>) -> Result<Vec<Flashcard>, String> {
     let cache = state.flashcards_cache.read().map_err(|e| e.to_string())?;
     let mut cards = cache.iter().filter(|c| c.deleted_at.is_none()).cloned().collect::<Vec<_>>();

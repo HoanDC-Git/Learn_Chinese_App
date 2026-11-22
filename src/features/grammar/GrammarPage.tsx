@@ -204,7 +204,7 @@ export function GrammarPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-4">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-5">
       {/* Header section with HSK tabs */}
       <GrammarPageHeader
         activeLevel={activeLevel}
@@ -213,7 +213,7 @@ export function GrammarPage() {
       />
 
       {/* Main 2-Column Content Layout */}
-      <div className="flex-1 flex gap-4 min-h-0 overflow-hidden">
+      <div className="flex-1 flex gap-5 min-h-0 overflow-hidden">
         {/* Left Column: Category Tree & Search */}
         <GrammarTree
           searchQuery={searchQuery}

@@ -41,6 +41,20 @@ export function getHskBadgeColor(hskLevel: string | null | undefined): string {
   return "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-400";
 }
 
+/** CJK characters plus Chinese punctuation, used for per-character font mapping. */
+export function isCjk(char: string): boolean {
+  const code = char.codePointAt(0) ?? 0;
+  return (
+    (code >= 0x2e80 && code <= 0x2eff) || // radicals
+    (code >= 0x3000 && code <= 0x303f) || // CJK punctuation
+    (code >= 0x3400 && code <= 0x4dbf) || // extension A
+    (code >= 0x4e00 && code <= 0x9fff) || // unified ideographs
+    (code >= 0xf900 && code <= 0xfaff) || // compatibility ideographs
+    (code >= 0xff00 && code <= 0xffef) || // fullwidth forms
+    (code >= 0x20000 && code <= 0x2fa1f) // extension B+
+  );
+}
+
 export function isHanzi(char: string): boolean {
   const code = char.charCodeAt(0);
   return (

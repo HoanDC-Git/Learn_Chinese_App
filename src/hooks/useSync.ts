@@ -1,5 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { SaveSyncConfigInput, SyncConfigView, SyncStatus } from "../types";
+import type {
+  SaveSyncConfigInput,
+  SessionLockStatus,
+  SyncConfigView,
+  SyncStatus,
+} from "../types";
 
 /**
  * Wrapper quanh các Tauri command sync. Toàn bộ token/GitHub request nằm ở
@@ -21,5 +26,21 @@ export function useSync() {
 
   const full = () => invoke<SyncStatus>("sync_full");
 
-  return { getConfig, saveConfig, clearToken, check, pull, push, full };
+  // Khóa phiên học dùng chung với web: mỗi lúc chỉ một thiết bị được ôn.
+  const acquireSession = () => invoke<SessionLockStatus>("sync_acquire_session");
+  const releaseSession = () => invoke<void>("sync_release_session");
+  const markDayCompleted = () => invoke<string>("sync_mark_day_completed");
+
+  return {
+    getConfig,
+    saveConfig,
+    clearToken,
+    check,
+    pull,
+    push,
+    full,
+    acquireSession,
+    releaseSession,
+    markDayCompleted,
+  };
 }

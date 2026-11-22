@@ -15,7 +15,6 @@ export function FlashcardList({ cards }: FlashcardListProps) {
     currentIndex,
     revealStep,
     sessionActive,
-    cramMode,
     nextStep,
     recordResult,
     advanceAfterReview,
@@ -30,34 +29,44 @@ export function FlashcardList({ cards }: FlashcardListProps) {
   const currentCard = cards[currentIndex];
   if (!currentCard || !sessionActive) return null;
 
+  const isLastCard = currentIndex + 1 >= cards.length;
+
+  // Kết thúc phiên: đánh dấu hôm nay đã học xong và trả khóa để thiết bị
+  // kia có thể bắt đầu. Lỗi mạng không chặn UI; khóa sẽ tự hết hạn.
+  const finishSessionSync = () => {
+    if (!isLastCard) return;
+    void invoke("sync_mark_day_completed").catch((e) =>
+      console.warn("Không lưu được ngày hoàn thành:", e),
+    );
+    void invoke("sync_release_session").catch((e) =>
+      console.warn("Không trả được khóa phiên học:", e),
+    );
+  };
+
   const handleRemember = async () => {
     recordResult(true);
-    if (!cramMode) {
-      await recordReview({ cardId: currentCard.id, remembered: true });
-    }
+    await recordReview({ cardId: currentCard.id, remembered: true });
+    finishSessionSync();
     advanceAfterReview();
   };
 
   const handleForget = async () => {
     recordResult(false);
-    if (!cramMode) {
-      await recordReview({ cardId: currentCard.id, remembered: false });
-    }
+    await recordReview({ cardId: currentCard.id, remembered: false });
+    finishSessionSync();
     advanceAfterReview();
   };
 
   const handleUndo = async () => {
     if (!lastReview) return;
     try {
-      if (!cramMode) {
-        await invoke("undo_review_result", {
-          cardId: lastReview.cardId,
-          oldLevel: lastReview.oldLevel,
-          oldNextReview: lastReview.oldNextReview,
-        });
-        queryClient.invalidateQueries({ queryKey: ["flashcards"] });
-        queryClient.invalidateQueries({ queryKey: ["srs", "statistics"] });
-      }
+      await invoke("undo_review_result", {
+        cardId: lastReview.cardId,
+        oldLevel: lastReview.oldLevel,
+        oldNextReview: lastReview.oldNextReview,
+      });
+      queryClient.invalidateQueries({ queryKey: ["flashcards"] });
+      queryClient.invalidateQueries({ queryKey: ["srs", "statistics"] });
       undoResult();
     } catch (e) {
       console.error("Failed to undo review:", e);

@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, CSSProperties } from "react";
 import { useDictionary } from "../../../hooks";
 import { useUiStore } from "../../../stores";
-import { cn } from "../../../lib/utils";
+import { cn, isCjk } from "../../../lib/utils";
 
 interface HanziHoverProps {
   text: string;
@@ -139,6 +139,7 @@ export function HanziHover({ text, className, style }: HanziHoverProps) {
                 key={index}
                 className={cn(
                   "rounded transition-colors",
+                  isCjk(char) ? "font-hanzi" : "font-sans",
                   hoverEnabled &&
                     "hover:bg-indigo-50 dark:hover:bg-sky-900/60 hover:text-indigo-600 dark:hover:text-sky-400 transition-all rounded px-1",
                   isHighlighted &&

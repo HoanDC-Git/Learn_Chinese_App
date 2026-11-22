@@ -21,13 +21,13 @@
 @layer base {
   body {
     @apply bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased;
-    font-family: "Noto Sans", "Segoe UI", "Arial", sans-serif;
+    font-family: "Noto Sans", "Inter", "Segoe UI", "Arial", sans-serif;
   }
 }
 
 @layer components {
   .hanzi-text {
-    font-family: "FandolKai", "Noto Sans SC", "SimSun", sans-serif;
+    font-family: "FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "Droid Sans Fallback", sans-serif;
   }
 
   /* Page-switch enter transition (transform + opacity only).

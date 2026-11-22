@@ -28,8 +28,9 @@ export default {
         '7xl': ['78px', { lineHeight: '1' }],
       },
       fontFamily: {
-        hanzi: ["FandolKai", "Noto Sans SC", "SimSun", "sans-serif"],
-        mixed: ["Noto Sans", "Inter", "FandolKai", "Noto Sans SC", "SimSun", "sans-serif"],
+        sans: ["Noto Sans", "Inter", "Segoe UI", "Arial", "sans-serif"],
+        hanzi: ["FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "Droid Sans Fallback", "sans-serif"],
+        mixed: ["Noto Sans", "Inter", "FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "sans-serif"],
       },
       animation: {
         "flip-in": "flipIn 0.6s ease-out forwards",

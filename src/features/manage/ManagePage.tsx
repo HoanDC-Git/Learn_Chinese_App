@@ -201,7 +201,7 @@ export function ManagePage() {
   }, {});
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-4">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-5">
       <div className="flex items-center justify-between shrink-0 h-14">
         <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
           Quản lý thẻ từ vựng
@@ -212,7 +212,7 @@ export function ManagePage() {
         <AddCardForm onAdd={handleAdd} />
       </div>
 
-      <Card className="flex-1 flex flex-col min-h-0 p-4 overflow-hidden">
+      <Card className="flex-1 flex flex-col min-h-0 p-5 overflow-hidden">
         <ManageFilters
           search={search}
           onSearchChange={(val) => {

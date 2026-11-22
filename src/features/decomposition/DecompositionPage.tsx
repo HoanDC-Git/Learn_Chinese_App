@@ -217,7 +217,7 @@ export function DecompositionPage() {
 
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-4">
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden space-y-5">
       {/* Target header bar */}
       <div className="flex items-center justify-between shrink-0 h-14">
         <div className="flex items-center gap-3.5">
@@ -237,12 +237,12 @@ export function DecompositionPage() {
             )}
           </h2>
         </div>
-        <div className="text-xs font-semibold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-zinc-50 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 border border-zinc-200/50 dark:border-zinc-800/50 shadow-2xs">
+        <div className="text-sm font-semibold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-zinc-50 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 border border-zinc-200/50 dark:border-zinc-800/50 shadow-2xs">
           Cấu trúc & Tự nguyên
         </div>
       </div>
 
-      <div className="flex-1 flex gap-4 min-h-0 overflow-hidden">
+      <div className="flex-1 flex gap-5 min-h-0 overflow-hidden">
         {/* Left Panel - Search (collapsible) */}
         {searchOpen ? (
           <DecompositionSearch
@@ -318,7 +318,7 @@ export function DecompositionPage() {
 
           {/* Canvas Help Tip */}
           {treeData && (
-            <div className="absolute top-4 left-4 text-xs font-semibold text-zinc-500 dark:text-zinc-400 pointer-events-none select-none z-20">
+            <div className="absolute top-4 left-4 text-sm font-semibold text-zinc-500 dark:text-zinc-400 pointer-events-none select-none z-20">
               Cuộn chuột để Zoom | Kéo chuột để Di chuyển
             </div>
           )}
@@ -351,10 +351,10 @@ export function DecompositionPage() {
                 className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/60 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                 title="Phóng to"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-[18px] h-[18px]" />
               </button>
 
-              <span className="text-xs font-semibold min-w-[38px] text-center text-zinc-600 dark:text-zinc-300">
+              <span className="text-sm font-semibold min-w-[38px] text-center text-zinc-600 dark:text-zinc-300">
                 {Math.round(transform.scale * 100)}%
               </span>
 
@@ -379,7 +379,7 @@ export function DecompositionPage() {
                 className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/60 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                 title="Thu nhỏ"
               >
-                <Minus className="w-4 h-4" />
+                <Minus className="w-[18px] h-[18px]" />
               </button>
 
               <div className="w-px h-4 bg-zinc-200 dark:bg-zinc-800/80 mx-1" />
@@ -389,7 +389,7 @@ export function DecompositionPage() {
                 className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/60 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                 title="Đặt lại góc nhìn"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-[18px] h-[18px]" />
               </button>
             </div>
           )}
