@@ -1,8 +1,6 @@
-import { useMemo } from "react";
 import { cn } from "../../../lib/utils";
 import styles from "../DecompositionPage.module.css";
 import type { DecompositionNode } from "../types";
-import { isCharRenderable } from "./glyph";
 
 export const parseRadicalMeaning = (meaningVi: string | null, isRadicalOrVariant: boolean) => {
   if (!meaningVi) return { radicalName: "", cleanMeaning: "" };
@@ -34,9 +32,6 @@ export function DecompositionTreeNode({
   const isVariant = node.type === "variant";
   const { radicalName } = parseRadicalMeaning(node.meaning_vi, isRootRadical || isVariant);
   const badgeText = (isRootRadical || isVariant) ? radicalName : "";
-  // Characters with no system-font glyph would show as tofu (□);
-  // render an empty descriptive placeholder instead.
-  const renderable = useMemo(() => isCharRenderable(node.character), [node.character]);
 
   const isSpecial = node.type === "special";
 
@@ -99,15 +94,9 @@ export function DecompositionTreeNode({
           </span>
         )}
         
-        {renderable ? (
-          <span className="text-5xl font-hanzi font-bold leading-normal text-zinc-900 dark:text-zinc-100 tracking-wide mt-1">
-            {node.character}
-          </span>
-        ) : (
-          <span className="mt-2 w-[52px] h-[52px] rounded-xl border-2 border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/30 flex items-center justify-center select-none">
-            <span className="text-xl leading-none text-zinc-300 dark:text-zinc-700">?</span>
-          </span>
-        )}
+        <span className="text-5xl font-hanzi font-bold leading-normal text-zinc-900 dark:text-zinc-100 tracking-wide mt-1">
+          {node.character}
+        </span>
         
         {node.pinyin && (
           <span className="text-sm font-bold tracking-widest text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 dark:bg-cyan-950/65 px-2.5 py-0.5 rounded-full mt-1.5 border border-cyan-500/10 dark:border-cyan-950/50 shadow-3xs">

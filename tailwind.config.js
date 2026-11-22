@@ -29,8 +29,8 @@ export default {
       },
       fontFamily: {
         sans: ["Noto Sans", "Inter", "Segoe UI", "Arial", "sans-serif"],
-        hanzi: ["FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "Droid Sans Fallback", "sans-serif"],
-        mixed: ["Noto Sans", "Inter", "FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "sans-serif"],
+        hanzi: ["FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "Droid Sans Fallback", "PlangothicFallback", "sans-serif"],
+        mixed: ["Noto Sans", "Inter", "FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "Droid Sans Fallback", "PlangothicFallback", "sans-serif"],
       },
       animation: {
         "flip-in": "flipIn 0.6s ease-out forwards",

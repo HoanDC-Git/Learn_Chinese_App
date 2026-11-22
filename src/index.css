@@ -10,6 +10,17 @@
   font-display: swap;
 }
 
+/* Fallback cho Hán tự ngoài BMP (Extension B–I) mà FandolKai và font hệ thống
+   không có. Font được rút gọn từ Plangothic P1, chỉ chứa các ký tự có trong
+   dữ liệu chiết tự của app (157 ký tự, ~32 KB). */
+@font-face {
+  font-family: "PlangothicFallback";
+  src: url("./assets/fonts/PlangothicFallback.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --tree-border: #cbd5e1;
 }
@@ -27,7 +38,7 @@
 
 @layer components {
   .hanzi-text {
-    font-family: "FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "Droid Sans Fallback", sans-serif;
+    font-family: "FandolKai", "Noto Sans CJK SC", "Noto Sans SC", "SimSun", "Droid Sans Fallback", "PlangothicFallback", sans-serif;
   }
 
   /* Page-switch enter transition (transform + opacity only).

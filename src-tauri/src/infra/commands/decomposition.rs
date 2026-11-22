@@ -11,7 +11,8 @@ use tauri::State;
 
 fn is_idc_char(c: char) -> bool {
     let cp = c as u32;
-    (0x2FF0..=0x2FFB).contains(&cp)
+    // Unicode 15.1 mở rộng khối Ideographic Description Character tới U+2FFF.
+    (0x2FF0..=0x2FFF).contains(&cp)
 }
 
 fn is_component_char(c: char) -> bool {
@@ -358,4 +359,15 @@ pub async fn lookup_decomposition(
     let visited = HashSet::new();
     let tree = build_decomposition_tree(trimmed.to_string(), &state, visited, None).await;
     Ok(tree)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::extract_components;
+
+    #[test]
+    fn ignores_idc_added_in_unicode_15_1() {
+        // 街 dùng U+2FFC (⿼) — ký tự mô tả cấu trúc, không phải bộ kiện.
+        assert_eq!(extract_components("⿼行圭"), vec!["行", "圭"]);
+    }
 }

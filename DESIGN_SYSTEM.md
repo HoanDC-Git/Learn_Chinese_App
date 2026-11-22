@@ -18,8 +18,12 @@ Chinese characters (Hanzi) are visually complex. Standard Latin font sizes and s
 
 * **Hanzi Font Stack:** Ensure characters render with clear, calligraphic, or high-quality stroke definition:
   ```css
-  font-family: 'FandolKai', 'Noto Sans SC', 'SimSun', STKaiti, KaiTi, serif;
+  font-family: 'FandolKai', 'Noto Sans CJK SC', 'Noto Sans SC', 'SimSun',
+    'Droid Sans Fallback', 'PlangothicFallback', sans-serif;
   ```
+  `PlangothicFallback` is a bundled subset that covers the non-BMP Hanzi
+  (Extension B–I) used by the decomposition feature, which system fonts often
+  lack. Keep it at the end so it only fills missing glyphs.
 * **Dynamic Sizing:**
   * Single or double vocabulary words: Size between `text-5xl` (48px) and `text-7xl` (72px) on cards to allow net-stroke inspection.
   * Sentences / Examples: Use `text-xl` to `text-2xl` with a relaxed line height (`leading-relaxed` or `leading-loose`) to prevent stroke collisions.

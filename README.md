@@ -24,6 +24,11 @@ The project utilizes a hybrid architecture combining **React (Frontend)** and **
 5. **Soft Delete & Auto Cleanup:** A Trash feature that allows restoring or permanently auto-deleting trashed data after a certain period to optimize the database size.
 6. **Phone Sync via GitHub:** Push a snapshot of the cards the phone needs to a private GitHub repo and pull SRS results reviewed on the phone web app. Sync runs automatically on app start/close and can also be triggered from the cloud panel in the sidebar.
 
+## 🔤 Fonts
+
+- **FandolKai** — bundled Kai-style Hanzi font used for the main character display.
+- **PlangothicFallback** — a ~32 KB subset of Plangothic P1 that covers the non-BMP Hanzi (Unicode Extension B–I) used by character decomposition, which most system fonts do not include. Licenses are in `src/assets/fonts/Plangothic-LICENSE-*.txt`.
+
 ## 📱 Phone sync (GitHub private repo)
 
 The desktop app talks to `Learn_Chinese_Web` through a single `sync.json` file in the private repo (default `LearnChineseSync`). Configure owner/repo/path/PAT once in the sidebar **Đồng bộ điện thoại** panel.
