@@ -119,6 +119,15 @@ export interface TtsResponse {
   success: boolean;
 }
 
+export interface StudyDayPlan {
+  key: string;
+  offset: number;
+  label: string;
+  count: number;
+  unlocked: boolean;
+  completed: boolean;
+}
+
 export interface SrsStatistics {
   total_cards: number;
   new_cards: number;

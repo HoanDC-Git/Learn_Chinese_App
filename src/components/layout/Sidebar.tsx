@@ -1,4 +1,12 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "../../lib/utils";
+import { RippleButton } from "../ui/Ripple";
 import { useAppStore, useUiStore } from "../../stores";
 import { BookOpen, Layers, BarChart3, Notebook, Book, Eye, EyeOff, Trash2, Sun, Moon, GitMerge, Cloud } from "lucide-react";
 import type { TabId } from "../../types";
@@ -17,15 +25,21 @@ function RailButton({
   label,
   isActive,
   onClick,
+  staticMarker = false,
+  buttonRef,
   children,
 }: {
   label: string;
   isActive?: boolean;
   onClick: () => void;
+  /** Nút nằm ngoài nhóm tab (ví dụ Đồng bộ) vẫn tự vẽ vạch đánh dấu. */
+  staticMarker?: boolean;
+  buttonRef?: (element: HTMLButtonElement | null) => void;
   children: React.ReactNode;
 }) {
   return (
-    <button
+    <RippleButton
+      ref={buttonRef}
       onClick={onClick}
       aria-label={label}
       className={cn(
@@ -39,20 +53,47 @@ function RailButton({
           : "text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-200"
       )}
     >
-      {isActive && (
+      {isActive && staticMarker && (
         <span className="absolute -left-[13px] top-1/2 -translate-y-1/2 w-1 h-6 rounded-full bg-cyan-400" />
       )}
       {children}
       <span className="pointer-events-none absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-medium px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-100 border border-zinc-700/60 shadow-lg opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
         {label}
       </span>
-    </button>
+    </RippleButton>
   );
 }
 
 export function Sidebar() {
   const { activeTab, setActiveTab, syncOpen, setSyncOpen } = useAppStore();
   const { hoverEnabled, toggleHover, theme, setTheme } = useUiStore();
+
+  const navRef = useRef<HTMLElement | null>(null);
+  const tabButtons = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>(
+    {},
+  );
+  const [markerTop, setMarkerTop] = useState<number | null>(null);
+
+  // Đo lại nút đang chọn để vạch xanh trượt tới đúng tâm icon thay vì
+  // biến mất rồi hiện ở nút mới.
+  const updateMarker = useCallback(() => {
+    const nav = navRef.current;
+    const button = tabButtons.current[activeTab];
+    if (!nav || !button) return;
+
+    const navBox = nav.getBoundingClientRect();
+    const buttonBox = button.getBoundingClientRect();
+    setMarkerTop(buttonBox.top - navBox.top + buttonBox.height / 2);
+  }, [activeTab]);
+
+  useLayoutEffect(() => {
+    updateMarker();
+  }, [updateMarker]);
+
+  useEffect(() => {
+    window.addEventListener("resize", updateMarker);
+    return () => window.removeEventListener("resize", updateMarker);
+  }, [updateMarker]);
 
   return (
     <aside className="w-[76px] flex flex-col items-center border-r bg-zinc-900 border-zinc-800 py-4 gap-1 shrink-0">
@@ -63,7 +104,18 @@ export function Sidebar() {
         中
       </div>
 
-      <nav className="flex-1 flex flex-col items-center gap-1 mt-4">
+      <nav
+        ref={navRef}
+        className="relative flex-1 flex flex-col items-center gap-1 mt-4"
+      >
+        <span
+          aria-hidden="true"
+          className="sidebar-marker pointer-events-none absolute -left-[13px] h-6 w-1 -translate-y-1/2 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.45)] transition-[top] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+          style={{
+            top: markerTop ?? 0,
+            opacity: markerTop === null ? 0 : 1,
+          }}
+        />
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -72,6 +124,9 @@ export function Sidebar() {
               key={tab.id}
               label={tab.label}
               isActive={isActive}
+              buttonRef={(element) => {
+                tabButtons.current[tab.id] = element;
+              }}
               onClick={() => setActiveTab(tab.id)}
             >
               <Icon className={cn("w-5 h-5 transition-colors", isActive ? "text-accent-light" : "")} />
@@ -84,6 +139,7 @@ export function Sidebar() {
         <RailButton
           label="Đồng bộ điện thoại"
           isActive={syncOpen}
+          staticMarker
           onClick={() => setSyncOpen(true)}
         >
           <Cloud className={cn("w-5 h-5", syncOpen ? "text-accent-light" : "")} />

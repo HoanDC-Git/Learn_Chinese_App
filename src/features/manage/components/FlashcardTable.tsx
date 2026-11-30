@@ -12,6 +12,7 @@ interface FlashcardTableProps {
   cards: Flashcard[];
   audioStatus: Record<number, boolean>;
   playingId: number | null;
+  highlightId?: number | null;
   isSearching: boolean;
   sortField: SortField;
   sortOrder: SortOrder;
@@ -35,6 +36,7 @@ export function FlashcardTable({
   cards,
   audioStatus,
   playingId,
+  highlightId,
   isSearching,
   sortField,
   sortOrder,
@@ -96,6 +98,7 @@ export function FlashcardTable({
             card={card}
             hasAudio={audioStatus[card.id] === true}
             isGenerating={playingId === card.id}
+            highlight={card.id === highlightId}
             onPlayAudio={onPlayAudio}
             onDeleteAudio={onDeleteAudio}
             onDelete={onDelete}

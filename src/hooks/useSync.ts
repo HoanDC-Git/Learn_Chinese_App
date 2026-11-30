@@ -29,7 +29,8 @@ export function useSync() {
   // Khóa phiên học dùng chung với web: mỗi lúc chỉ một thiết bị được ôn.
   const acquireSession = () => invoke<SessionLockStatus>("sync_acquire_session");
   const releaseSession = () => invoke<void>("sync_release_session");
-  const markDayCompleted = () => invoke<string>("sync_mark_day_completed");
+  const markDayCompleted = (day?: string | null) =>
+    invoke<string>("sync_mark_day_completed", { day: day ?? null });
 
   return {
     getConfig,

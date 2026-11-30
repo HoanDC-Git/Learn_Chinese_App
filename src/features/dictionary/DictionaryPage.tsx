@@ -4,7 +4,9 @@ import { Input } from "../../components/ui/Input";
 import { Card } from "../../components/ui/Card";
 import { Badge } from "../../components/ui/Badge";
 
-import { Search, ArrowUpDown, Volume2 } from "lucide-react";
+import { Search, ArrowUpDown } from "lucide-react";
+import { AudioWaveIcon } from "../../components/ui/AudioWaveIcon";
+import { RippleButton } from "../../components/ui/Ripple";
 import { cn, getHskBadgeColor } from "../../lib/utils";
 import type { DictionaryEntry } from "../../types";
 import { useTts, useDebounce } from "../../hooks";
@@ -27,8 +29,19 @@ export function DictionaryPage() {
   const [sortBy, setSortBy] = useState<"default" | "hsk">("default");
   const [isSearching, setIsSearching] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [playingWord, setPlayingWord] = useState<string | null>(null);
   const pageSize = 200;
   const isInitialMount = useRef(true);
+
+  const handleSpeak = async (word: string) => {
+    if (playingWord === word) return;
+    setPlayingWord(word);
+    try {
+      await speakText(word, 300);
+    } finally {
+      setPlayingWord((current) => (current === word ? null : current));
+    }
+  };
 
   // Reset page and clear results when search parameters change
   useEffect(() => {
@@ -185,13 +198,22 @@ export function DictionaryPage() {
                         >
                           {entry.word}
                         </span>
-                        <button
-                          onClick={() => speakText(entry.word, 300)}
+                        <RippleButton
+                          onClick={() => handleSpeak(entry.word)}
                           title="Phát âm"
-                          className="p-2 rounded-full text-zinc-400 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                          aria-label={`Phát âm ${entry.word}`}
+                          className={cn(
+                            "p-2 rounded-full transition-colors",
+                            playingWord === entry.word
+                              ? "text-accent dark:text-accent-light bg-accent/5 dark:bg-accent/10"
+                              : "text-zinc-400 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800",
+                          )}
                         >
-                          <Volume2 className="w-[18px] h-[18px]" />
-                        </button>
+                          <AudioWaveIcon
+                            playing={playingWord === entry.word}
+                            className="w-[18px] h-[18px]"
+                          />
+                        </RippleButton>
                       </div>
                       {entry.pinyin && (
                         <p className="text-lg mt-1 text-accent dark:text-accent-light font-semibold">

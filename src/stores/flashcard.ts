@@ -10,6 +10,8 @@ interface FlashcardStore {
   rememberedCount: number;
   forgottenCount: number;
   completedIds: Set<number>;
+  /** Ngày local (YYYY-MM-DD) của phiên đang học, dùng để đánh dấu hoàn thành. */
+  sessionDayKey: string | null;
   lastReview: {
     cardId: number;
     oldLevel: number;
@@ -17,7 +19,7 @@ interface FlashcardStore {
     remembered: boolean;
   } | null;
 
-  startSession: (cards: Flashcard[]) => void;
+  startSession: (cards: Flashcard[], dayKey?: string) => void;
   endSession: () => void;
   nextStep: () => void;
   recordResult: (remembered: boolean) => void;
@@ -34,9 +36,10 @@ export const useFlashcardStore = create<FlashcardStore>((set) => ({
   rememberedCount: 0,
   forgottenCount: 0,
   completedIds: new Set(),
+  sessionDayKey: null,
   lastReview: null,
 
-  startSession: (cards) =>
+  startSession: (cards, dayKey) =>
     set({
       sessionCards: cards,
       initialTotal: cards.length,
@@ -46,6 +49,7 @@ export const useFlashcardStore = create<FlashcardStore>((set) => ({
       rememberedCount: 0,
       forgottenCount: 0,
       completedIds: new Set(),
+      sessionDayKey: dayKey ?? null,
       lastReview: null,
     }),
 
@@ -59,6 +63,7 @@ export const useFlashcardStore = create<FlashcardStore>((set) => ({
       rememberedCount: 0,
       forgottenCount: 0,
       completedIds: new Set(),
+      sessionDayKey: null,
       lastReview: null,
     }),
 

@@ -1,6 +1,7 @@
 use crate::app::state::AppState;
-use crate::infra::models::SrsStatistics;
-use chrono::{Duration, Utc};
+use crate::domain::config;
+use crate::infra::models::{Flashcard, SrsStatistics};
+use chrono::{Duration, Local, NaiveDate, Utc};
 use serde::Serialize;
 use tauri::State;
 
@@ -9,6 +10,38 @@ pub struct DailyPlan {
     pub date: String,
     pub day_label: String,
     pub count: i64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct StudyDayPlan {
+    pub key: String,
+    pub offset: i64,
+    pub label: String,
+    pub count: i64,
+    pub unlocked: bool,
+    pub completed: bool,
+}
+
+const STUDY_DAY_LABELS: [&str; 3] = ["Hôm nay", "Ngày mai", "Ngày kia"];
+const STUDY_DAY_WINDOW: i64 = 3;
+
+/// Thẻ thuộc một ngày local: thẻ mới/quá hạn dồn về hôm nay, còn lại đúng
+/// ngày local của next_review. Khớp isCardInDay bên web điện thoại.
+fn is_card_in_study_day(card: &Flashcard, day: NaiveDate, today: NaiveDate) -> bool {
+    if card.deleted_at.is_some() {
+        return false;
+    }
+
+    let Some(next_review) = card.next_review else {
+        return day == today;
+    };
+
+    let due_day = next_review.with_timezone(&Local).date_naive();
+    if due_day <= today {
+        day == today
+    } else {
+        due_day == day
+    }
 }
 
 #[tauri::command]
@@ -190,4 +223,180 @@ pub async fn get_review_plan(state: State<'_, AppState>) -> Result<Vec<DailyPlan
     }
 
     Ok(plan)
+}
+
+/// Dựng 3 kế hoạch ngày từ số thẻ và các ngày đã hoàn thành. Ngày không
+/// còn thẻ nào cũng được coi là đã xong.
+fn build_study_day_plans(
+    keys: &[String; 3],
+    counts: &[i64; 3],
+    completed: &[String],
+) -> Vec<StudyDayPlan> {
+    let complete =
+        |index: usize| counts[index] == 0 || completed.iter().any(|day| day == &keys[index]);
+    let unlocked = |index: usize| {
+        index == 0 || (index == 1 && complete(0)) || (index == 2 && complete(0) && complete(1))
+    };
+
+    (0..STUDY_DAY_WINDOW as usize)
+        .map(|index| StudyDayPlan {
+            key: keys[index].clone(),
+            offset: index as i64,
+            label: STUDY_DAY_LABELS[index].to_string(),
+            count: counts[index],
+            unlocked: unlocked(index),
+            completed: complete(index),
+        })
+        .collect()
+}
+
+/// Ba ngày học gần nhất. Hôm nay luôn mở; ngày mai mở khi hôm nay xong;
+/// ngày kia mở khi cả hôm nay và ngày mai xong.
+#[tauri::command]
+pub async fn get_study_day_plans(
+    state: State<'_, AppState>,
+) -> Result<Vec<StudyDayPlan>, String> {
+    let today = Local::now().date_naive();
+    let completed = config::get_saved_config().sync_completed_days;
+
+    let keys: [String; 3] = std::array::from_fn(|index| {
+        (today + Duration::days(index as i64))
+            .format("%Y-%m-%d")
+            .to_string()
+    });
+
+    let cache = state.flashcards_cache.read().map_err(|e| e.to_string())?;
+    let counts: [i64; 3] = std::array::from_fn(|index| {
+        let day = today + Duration::days(index as i64);
+        cache
+            .iter()
+            .filter(|card| is_card_in_study_day(card, day, today))
+            .count() as i64
+    });
+
+    Ok(build_study_day_plans(&keys, &counts, &completed))
+}
+
+/// Danh sách thẻ của một ngày trong cửa sổ 3 ngày, xáo trộn như phiên cũ.
+#[tauri::command]
+pub async fn get_study_day_cards(
+    state: State<'_, AppState>,
+    day_key: String,
+) -> Result<Vec<Flashcard>, String> {
+    let day = NaiveDate::parse_from_str(&day_key, "%Y-%m-%d")
+        .map_err(|_| "Ngày ôn không hợp lệ.".to_string())?;
+    let today = Local::now().date_naive();
+
+    // Cho phép ngày hôm qua để phiên bắt đầu trước nửa đêm vẫn đánh dấu được.
+    if day < today - Duration::days(1) || day > today + Duration::days(STUDY_DAY_WINDOW - 1) {
+        return Err("Chỉ có thể ôn trong 3 ngày gần nhất.".to_string());
+    }
+
+    let cache = state.flashcards_cache.read().map_err(|e| e.to_string())?;
+    let mut cards: Vec<Flashcard> = cache
+        .iter()
+        .filter(|card| is_card_in_study_day(card, day, today))
+        .cloned()
+        .collect();
+    drop(cache);
+
+    use rand::seq::SliceRandom;
+    cards.shuffle(&mut rand::thread_rng());
+
+    Ok(cards)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn card_due_on(day: Option<NaiveDate>) -> Flashcard {
+        let next_review = day.map(|day| {
+            day.and_hms_opt(12, 0, 0)
+                .unwrap()
+                .and_local_timezone(Local)
+                .unwrap()
+                .with_timezone(&Utc)
+        });
+
+        Flashcard {
+            id: 1,
+            hanzi: "你".to_string(),
+            pinyin: None,
+            meaning: None,
+            date_added: None,
+            level: 1,
+            next_review,
+            deleted_at: None,
+        }
+    }
+
+    #[test]
+    fn study_days_move_new_and_overdue_cards_to_today() {
+        let today = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+
+        assert!(is_card_in_study_day(&card_due_on(None), today, today));
+        assert!(!is_card_in_study_day(
+            &card_due_on(None),
+            today + Duration::days(1),
+            today
+        ));
+
+        let overdue = card_due_on(Some(today - Duration::days(4)));
+        assert!(is_card_in_study_day(&overdue, today, today));
+        assert!(!is_card_in_study_day(&overdue, today + Duration::days(1), today));
+
+        let tomorrow = card_due_on(Some(today + Duration::days(1)));
+        assert!(!is_card_in_study_day(&tomorrow, today, today));
+        assert!(is_card_in_study_day(&tomorrow, today + Duration::days(1), today));
+
+        let day_after = card_due_on(Some(today + Duration::days(2)));
+        assert!(is_card_in_study_day(&day_after, today + Duration::days(2), today));
+        assert!(!is_card_in_study_day(
+            &day_after,
+            today + Duration::days(3),
+            today
+        ));
+    }
+
+    #[test]
+    fn deleted_cards_are_never_in_a_study_day() {
+        let today = NaiveDate::from_ymd_opt(2026, 11, 30).unwrap();
+        let mut card = card_due_on(Some(today));
+        card.deleted_at = Some(Utc::now());
+
+        assert!(!is_card_in_study_day(&card, today, today));
+    }
+
+    #[test]
+    fn study_days_unlock_progressively() {
+        let keys = [
+            "2026-11-30".to_string(),
+            "2026-12-01".to_string(),
+            "2026-12-02".to_string(),
+        ];
+        let counts = [4, 5, 6];
+
+        let fresh = build_study_day_plans(&keys, &counts, &[]);
+        assert!(fresh[0].unlocked);
+        assert!(!fresh[1].unlocked);
+        assert!(!fresh[2].unlocked);
+
+        let after_today = build_study_day_plans(&keys, &counts, &[keys[0].clone()]);
+        assert!(after_today[1].unlocked);
+        assert!(!after_today[2].unlocked);
+
+        let after_two = build_study_day_plans(
+            &keys,
+            &counts,
+            &[keys[0].clone(), keys[1].clone()],
+        );
+        assert!(after_two[2].unlocked);
+
+        // Ngày không còn thẻ nào được tính là xong, không cần marker.
+        let empty_today = build_study_day_plans(&keys, &[0, 5, 6], &[]);
+        assert!(empty_today[0].completed);
+        assert!(empty_today[1].unlocked);
+        assert!(!empty_today[2].unlocked);
+    }
 }

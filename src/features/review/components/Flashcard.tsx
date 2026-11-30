@@ -3,9 +3,13 @@ import { cn, getMasteryLabel } from "../../../lib/utils";
 import { Badge } from "../../../components/ui/Badge";
 import type { Flashcard as FlashcardType } from "../../../types";
 import { HanziHover } from "../../dictionary/components/HanziHover";
-import { Trash2, Volume2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { AudioWaveIcon } from "../../../components/ui/AudioWaveIcon";
+import { RippleButton } from "../../../components/ui/Ripple";
 import { useAppStore } from "../../../stores";
 import { invoke } from "@tauri-apps/api/core";
+
+export type CardFlipDirection = "remember" | "forget" | "undo";
 
 interface FlashcardProps {
   card: FlashcardType;
@@ -16,12 +20,22 @@ interface FlashcardProps {
   onPlayAudio?: () => void;
   canUndo?: boolean;
   onUndo?: () => void;
+  /** Đổi số này để phát lại hoạt ảnh lật thẻ. */
+  flipToken?: number;
+  flipDirection?: CardFlipDirection | null;
+  isPlayingAudio?: boolean;
 }
 
 interface CustomIconProps {
   name: "arrow_left" | "arrow_right" | "undo";
   className?: string;
 }
+
+const FLIP_CLASS: Record<CardFlipDirection, string> = {
+  remember: "card-flip card-flip-remember",
+  forget: "card-flip card-flip-forget",
+  undo: "card-flip card-flip-undo",
+};
 
 const ICON_PATHS = {
   arrow_left:
@@ -54,6 +68,9 @@ export function Flashcard({
   onPlayAudio,
   canUndo = false,
   onUndo,
+  flipToken = 0,
+  flipDirection = null,
+  isPlayingAudio = false,
 }: FlashcardProps) {
   const handleDeleteAudio = async () => {
     try {
@@ -201,21 +218,37 @@ export function Flashcard({
   return (
     <div className="flex flex-col items-center gap-6 w-full max-w-4xl mx-auto animate-slide-up">
       {/* Flashcard Sheet */}
-      <div className="w-full rounded-2xl border p-8 md:p-12 min-h-[460px] md:min-h-[480px] flex items-center justify-center relative bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-300">
+      <div className="w-full flip-stage">
+        <div
+          key={`${card.id}-${flipToken}`}
+          className={cn(
+            "w-full rounded-2xl border p-8 md:p-12 min-h-[460px] md:min-h-[480px] flex items-center justify-center relative bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-300",
+            flipDirection && FLIP_CLASS[flipDirection],
+          )}
+        >
         {/* Top Header Row of Card */}
         <div className="absolute top-6 left-8 right-8 flex items-center justify-between">
           {onPlayAudio ? (
-            <button
+            <RippleButton
               onClick={(e) => {
                 e.stopPropagation();
                 onPlayAudio();
               }}
               title="Phát âm thanh"
-              className="flex items-center gap-2 px-3 py-2 -ml-3 text-zinc-400 dark:text-zinc-500 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800/60 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-accent/50"
+              aria-label="Phát âm thanh"
+              className={cn(
+                "flex items-center gap-2 px-3 py-2 -ml-3 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-accent/50",
+                isPlayingAudio
+                  ? "text-accent dark:text-accent-light bg-accent/5 dark:bg-accent/10"
+                  : "text-zinc-400 dark:text-zinc-500 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800/60",
+              )}
             >
-              <Volume2 className="w-[18px] h-[18px]" />
+              <AudioWaveIcon
+                playing={isPlayingAudio}
+                className="w-[18px] h-[18px]"
+              />
               <span className="text-sm font-bold tracking-wider">(V)</span>
-            </button>
+            </RippleButton>
           ) : (
             <div /> /* Spacer */
           )}
@@ -301,22 +334,23 @@ export function Flashcard({
         {/* Quiet Subtle Delete Audio Option */}
         {revealStep === "hanzi" && (
           <div className="absolute bottom-4 right-4 z-20">
-            <button
+            <RippleButton
               onClick={handleDeleteAudio}
               className="p-2 rounded-lg opacity-40 hover:opacity-100 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
               title="Xóa âm thanh"
             >
               <Trash2 className="w-[18px] h-[18px]" />
-            </button>
+            </RippleButton>
           </div>
         )}
+        </div>
       </div>
 
       {/* Action Buttons Row */}
       <div className="flex justify-center w-full">
         {revealStep === "hanzi" ? (
           <div className="flex gap-4 animate-fade-in">
-            <button
+            <RippleButton
               onClick={onForget}
               className="relative px-8 py-3.5 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-3 text-lg bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100/80 dark:hover:bg-rose-950/40 hover:scale-[1.02] active:scale-[0.98] text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 cursor-pointer group"
             >
@@ -327,9 +361,9 @@ export function Flashcard({
                   className="text-rose-700 dark:text-rose-400"
                 />
               </kbd>
-            </button>
+            </RippleButton>
 
-            <button
+            <RippleButton
               onClick={onRemember}
               className="relative px-8 py-3.5 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-3 text-lg bg-emerald-50 dark:bg-emerald-950/20 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/40 hover:scale-[1.02] active:scale-[0.98] text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/30 cursor-pointer group"
             >
@@ -340,12 +374,12 @@ export function Flashcard({
                   className="text-emerald-700 dark:text-emerald-400"
                 />
               </kbd>
-            </button>
+            </RippleButton>
           </div>
         ) : (
           <div className="flex gap-4 animate-fade-in">
             {canUndo && onUndo && (
-              <button
+              <RippleButton
                 onClick={onUndo}
                 className="px-6 py-3.5 rounded-xl font-medium transition-all duration-200 flex items-center gap-2.5 text-lg bg-zinc-50 hover:bg-zinc-100/80 hover:scale-[1.02] active:scale-[0.98] text-zinc-700 border border-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 dark:border-zinc-700 cursor-pointer group"
                 title="Quay lại thẻ trước"
@@ -358,10 +392,10 @@ export function Flashcard({
                 <kbd className="inline-flex items-center px-1.5 py-0.5 text-[12px] font-mono rounded-md bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-500 select-none">
                   Ctrl+Z
                 </kbd>
-              </button>
+              </RippleButton>
             )}
 
-            <button
+            <RippleButton
               onClick={onNext}
               className="px-8 py-3.5 rounded-xl font-medium transition-all duration-200 flex items-center gap-2.5 text-lg bg-accent hover:bg-accent-dark text-white dark:hover:bg-accent-light hover:scale-[1.02] active:scale-[0.98] shadow-sm cursor-pointer group"
             >
@@ -369,7 +403,7 @@ export function Flashcard({
               <kbd className="inline-flex items-center px-1.5 py-0.5 text-[12px] font-mono rounded-md bg-white/20 border border-white/20 text-white/90 select-none transition-all duration-200 group-hover:scale-105">
                 Space
               </kbd>
-            </button>
+            </RippleButton>
           </div>
         )}
       </div>

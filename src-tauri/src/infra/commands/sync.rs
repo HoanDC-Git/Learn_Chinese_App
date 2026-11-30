@@ -5,7 +5,7 @@ use crate::domain::sync::{
     self as sync_domain, SessionLock, SyncFile, UPDATED_BY_LAPTOP, UPDATED_BY_PHONE,
 };
 use crate::infra::models::Flashcard;
-use chrono::Utc;
+use chrono::{Duration, Local, NaiveDate, Utc};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use tauri::State;
@@ -132,6 +132,32 @@ fn load_gh_config() -> Result<Option<GhConfig>, String> {
 /// Dùng ở close handler để biết có nên hiện overlay "đang đồng bộ" không.
 pub fn sync_is_configured() -> bool {
     matches!(load_gh_config(), Ok(Some(_)))
+}
+
+/// Snapshot hiện tại có khác bản đã đẩy thành công gần nhất không. Chỉ đọc
+/// cache + config nên gọi được ngay trong close handler, không cần mạng.
+pub fn sync_has_pending_changes(state: &AppState) -> bool {
+    let Some(stored) = config::get_saved_config().sync_last_push_fingerprint else {
+        return true;
+    };
+    let Ok(cache) = state.flashcards_cache.read() else {
+        return true;
+    };
+    let days = config::get_saved_config().sync_completed_days;
+    let preview = sync_domain::build_sync_file(&cache, 0, &days, None);
+    sync_domain::payload_fingerprint(&preview) != stored
+}
+
+/// Ghi dấu snapshot vừa đẩy thành công để lần đóng sau bỏ qua upload nếu
+/// dữ liệu không đổi.
+fn remember_push_fingerprint(file: &SyncFile) -> Result<(), String> {
+    let fingerprint = sync_domain::payload_fingerprint(file);
+    let mut app = config::get_saved_config();
+    if app.sync_last_push_fingerprint.as_deref() != Some(fingerprint.as_str()) {
+        app.sync_last_push_fingerprint = Some(fingerprint);
+        config::save_config(&app)?;
+    }
+    Ok(())
 }
 
 fn validate_repo_part(label: &str, value: &str) -> Result<String, String> {
@@ -302,7 +328,28 @@ async fn perform_pull_locked(state: &AppState) -> Result<SyncStatus, String> {
         applied = apply_phone_results(state, &file).await?;
         mark_applied_version(file.version)?;
     }
+    // Ngày hoàn thành do thiết bị kia ghi cũng cần mở khóa trên laptop.
+    remember_completed_days(&file.completed_days)?;
+    // Tối ưu thôi: lỗi ở bước này không được làm hỏng việc kéo kết quả.
+    let _ = adopt_laptop_snapshot(state, &file).await;
     Ok(status_from_file(&file, applied, false))
+}
+
+/// Nếu cloud đang giữ đúng snapshot laptop (nội dung khớp DB hiện tại) thì
+/// ghi nhận luôn dấu vân tay. Lần đóng sau không phải đẩy lại bản y hệt,
+/// kể cả khi app vừa được cập nhật và chưa có dấu vân tay.
+async fn adopt_laptop_snapshot(state: &AppState, file: &SyncFile) -> Result<(), String> {
+    if file.updated_by != UPDATED_BY_LAPTOP {
+        return Ok(());
+    }
+
+    let cards = load_live_cards(state).await?;
+    let days = config::get_saved_config().sync_completed_days;
+    let preview = sync_domain::build_sync_file(&cards, file.version, &days, None);
+    if sync_domain::payload_fingerprint(&preview) == sync_domain::payload_fingerprint(file) {
+        remember_push_fingerprint(&preview)?;
+    }
+    Ok(())
 }
 
 /// Push snapshot 3 ngày local tới. Trước khi đẩy, luôn kéo kết quả phone mới
@@ -353,6 +400,7 @@ async fn perform_push_locked(state: &AppState) -> Result<SyncStatus, String> {
     match result {
         Ok(_) => {
             remember_completed_days(&days)?;
+            remember_push_fingerprint(&file)?;
             Ok(status_from_file(&file, applied_results, true))
         }
         Err(GithubError::Conflict) => {
@@ -397,6 +445,7 @@ async fn perform_push_locked(state: &AppState) -> Result<SyncStatus, String> {
             .map_err(|e| e.to_string())?;
 
             remember_completed_days(&retry_days)?;
+            remember_push_fingerprint(&retry_file)?;
             Ok(status_from_file(&retry_file, applied_results, true))
         }
         Err(error) => Err(error.to_string()),
@@ -423,6 +472,7 @@ pub fn sync_save_config(input: SaveSyncConfigInput) -> Result<SyncConfigView, St
         // Đổi repo/file thì marker version và ngày hoàn thành cũ không còn ý nghĩa.
         app.sync_applied_version = None;
         app.sync_completed_days.clear();
+        app.sync_last_push_fingerprint = None;
     }
 
     app.sync_owner = owner;
@@ -542,6 +592,11 @@ pub async fn sync_acquire_session(
         {
             Ok(_) => {
                 let _ = remember_completed_days(&file.completed_days);
+                if sha.is_none() {
+                    // Vừa tạo snapshot đầu tiên từ máy này; đánh dấu luôn để
+                    // đóng app ngay sau đó không phải đẩy lại y hệt.
+                    let _ = remember_push_fingerprint(&file);
+                }
                 return Ok(lock_status(true, Some(&lock)));
             }
             Err(GithubError::Conflict) => {
@@ -599,18 +654,38 @@ pub async fn sync_release_session() -> Result<(), String> {
     Err("File sync vừa đổi nên chưa trả được khóa; khóa sẽ tự hết hạn.".to_string())
 }
 
-/// Ghi hôm nay là ngày đã hoàn thành, cả local lẫn cloud (nếu đã cấu hình).
-/// Trả về ngày local dạng YYYY-MM-DD.
+/// Chuẩn hóa ngày hoàn thành do UI gửi lên. Không truyền = hôm nay (tương
+/// thích lệnh cũ). Chỉ nhận trong cửa sổ 3 ngày, lùi 1 ngày cho phiên học
+/// bắt đầu trước nửa đêm.
+fn resolve_completed_day(day: Option<String>) -> Result<String, String> {
+    let today = Local::now().date_naive();
+    let parsed = match day.as_deref().map(str::trim).filter(|value| !value.is_empty()) {
+        Some(value) => NaiveDate::parse_from_str(value, "%Y-%m-%d")
+            .map_err(|_| "Ngày hoàn thành không hợp lệ.".to_string())?,
+        None => today,
+    };
+
+    if parsed < today - Duration::days(1)
+        || parsed > today + Duration::days(sync_domain::SYNC_WINDOW_DAYS - 1)
+    {
+        return Err("Chỉ có thể đánh dấu ngày trong 3 ngày gần nhất.".to_string());
+    }
+
+    Ok(parsed.format("%Y-%m-%d").to_string())
+}
+
+/// Ghi một ngày (mặc định hôm nay) là đã hoàn thành, cả local lẫn cloud nếu
+/// đã cấu hình. Trả về ngày local dạng YYYY-MM-DD.
 #[tauri::command]
-pub async fn sync_mark_day_completed() -> Result<String, String> {
-    let today = sync_domain::local_day_key(Utc::now());
+pub async fn sync_mark_day_completed(day: Option<String>) -> Result<String, String> {
+    let day = resolve_completed_day(day)?;
 
     {
         let mut app = config::get_saved_config();
         let merged = sync_domain::merge_completed_days(
             &app.sync_completed_days,
             &[],
-            Some(&today),
+            Some(&day),
             Utc::now(),
         );
         if merged != app.sync_completed_days {
@@ -620,25 +695,25 @@ pub async fn sync_mark_day_completed() -> Result<String, String> {
     }
 
     let Some(cfg) = load_gh_config()? else {
-        return Ok(today);
+        return Ok(day);
     };
 
     let _guard = SYNC_LOCK.lock().await;
 
     for _ in 0..3 {
         let Some(remote) = github::get_file(&cfg).await.map_err(|e| e.to_string())? else {
-            return Ok(today);
+            return Ok(day);
         };
         let mut file = sync_domain::parse_sync_file(&remote.text)?;
         let local_days = config::get_saved_config().sync_completed_days;
         let merged = sync_domain::merge_completed_days(
             &file.completed_days,
             &local_days,
-            Some(&today),
+            Some(&day),
             Utc::now(),
         );
         if merged == file.completed_days {
-            return Ok(today);
+            return Ok(day);
         }
 
         file.completed_days = merged.clone();
@@ -653,7 +728,7 @@ pub async fn sync_mark_day_completed() -> Result<String, String> {
         {
             Ok(_) => {
                 let _ = remember_completed_days(&merged);
-                return Ok(today);
+                return Ok(day);
             }
             Err(GithubError::Conflict) => continue,
             Err(error) => return Err(error.to_string()),
@@ -661,26 +736,35 @@ pub async fn sync_mark_day_completed() -> Result<String, String> {
     }
 
     // Local đã có dấu ngày; lần push sau sẽ mang lên cloud.
-    Ok(today)
+    Ok(day)
 }
 
 /// Gọi từ sự kiện đóng cửa sổ. Không lỗi nếu chưa cấu hình sync.
+/// Nếu dữ liệu local không đổi kể từ lần đẩy thành công gần nhất thì thoát
+/// ngay, không chạm mạng và không tạo version mới trên cloud.
 pub async fn auto_sync_on_close(state: &AppState) {
     let _guard = SYNC_LOCK.lock().await;
     match load_gh_config() {
         Ok(None) => {}
-        Ok(Some(_)) => match perform_push_locked(state).await {
-            Ok(status) if status.pushed => {
-                log::info!(
-                    "Auto-sync on close: pushed {} cards due within {} days (v{:?})",
-                    status.card_count,
-                    sync_domain::SYNC_WINDOW_DAYS,
-                    status.version
-                );
+        Ok(Some(_)) => {
+            if !sync_has_pending_changes(state) {
+                log::info!("Auto-sync on close: no local changes, skipped upload");
+                return;
             }
-            Ok(_) => {}
-            Err(error) => log::warn!("Auto-sync on close failed: {error}"),
-        },
+
+            match perform_push_locked(state).await {
+                Ok(status) if status.pushed => {
+                    log::info!(
+                        "Auto-sync on close: pushed {} cards due within {} days (v{:?})",
+                        status.card_count,
+                        sync_domain::SYNC_WINDOW_DAYS,
+                        status.version
+                    );
+                }
+                Ok(_) => {}
+                Err(error) => log::warn!("Auto-sync on close failed: {error}"),
+            }
+        }
         Err(error) => log::warn!("Cannot read sync config: {error}"),
     }
 }

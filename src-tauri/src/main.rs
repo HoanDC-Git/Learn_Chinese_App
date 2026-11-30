@@ -76,10 +76,15 @@ async fn main() -> anyhow::Result<()> {
                         return;
                     }
 
-                    // Báo webview hiện overlay để người dùng biết app đang đẩy
-                    // snapshot thay vì tưởng app bị treo trong lúc chờ mạng.
-                    if sync_commands::sync_is_configured() {
-                        let _ = close_window.emit("sync-closing", ());
+                    // Chỉ hiện overlay khi thật sự có thay đổi cần đẩy. Không
+                    // đổi gì thì bỏ qua luôn, không bắt người dùng chờ mạng.
+                    {
+                        let state = app_handle.state::<AppState>();
+                        if sync_commands::sync_is_configured()
+                            && sync_commands::sync_has_pending_changes(state.inner())
+                        {
+                            let _ = close_window.emit("sync-closing", ());
+                        }
                     }
 
                     let app_handle = app_handle.clone();
@@ -140,6 +145,8 @@ async fn main() -> anyhow::Result<()> {
             grammar::toggle_grammar_point_learned,
             srs::get_statistics,
             srs::get_review_plan,
+            srs::get_study_day_plans,
+            srs::get_study_day_cards,
             app_config::get_app_config,
             app_config::save_app_config,
             sync_commands::sync_get_config,

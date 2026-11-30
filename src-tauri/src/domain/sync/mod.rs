@@ -92,11 +92,6 @@ fn format_timestamp(value: DateTime<Utc>) -> String {
     value.to_rfc3339_opts(SecondsFormat::Millis, true)
 }
 
-/// Ngày local của máy đang chạy, dạng YYYY-MM-DD.
-pub fn local_day_key(now: DateTime<Utc>) -> String {
-    now.with_timezone(&Local).format("%Y-%m-%d").to_string()
-}
-
 fn is_day_key(value: &str) -> bool {
     NaiveDate::parse_from_str(value, "%Y-%m-%d").is_ok()
 }
@@ -217,6 +212,35 @@ pub fn build_sync_file(
     }
 }
 
+/// Dấu vân tay nội dung snapshot, bỏ qua version/thời gian và khóa phiên.
+/// Dùng để biết app có việc thật sự cần đẩy lên cloud hay không khi đóng.
+pub fn payload_fingerprint(file: &SyncFile) -> String {
+    #[derive(Serialize)]
+    struct Payload<'a> {
+        cards: Vec<&'a SyncCard>,
+        completed_days: &'a [String],
+    }
+
+    // Thứ tự thẻ trong cache/DB không quan trọng; sắp theo id để dấu vân tay
+    // chỉ thay đổi khi nội dung thật sự đổi.
+    let mut cards: Vec<&SyncCard> = file.cards.iter().collect();
+    cards.sort_by_key(|card| card.id);
+
+    let text = serde_json::to_string(&Payload {
+        cards,
+        completed_days: &file.completed_days,
+    })
+    .unwrap_or_default();
+
+    // FNV-1a 64-bit: ổn định giữa các lần chạy, không cần thêm dependency.
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in text.as_bytes() {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{hash:016x}")
+}
+
 /// Chỉ lấy các thẻ phone thực sự đã ôn (`remembered` là true/false).
 /// Thẻ phone chưa đụng tới, hoặc cloud do laptop đẩy lên, đều bị bỏ qua.
 pub fn phone_results(file: &SyncFile) -> Vec<PhoneResult> {
@@ -259,6 +283,32 @@ mod tests {
         assert_eq!(next_version(1_700_000_000, 0), 1_700_000_000);
         assert_eq!(next_version(100, 100), 101);
         assert_eq!(next_version(100, 500), 501);
+    }
+
+    #[test]
+    fn fingerprint_ignores_version_and_lock_but_sees_content_changes() {
+        let base = build_sync_file(&[flashcard(1, false)], 10, &[], None);
+        let mut same = base.clone();
+        same.version += 100;
+        same.updated_at = "2099-01-01T00:00:00Z".to_string();
+        same.session_lock = Some(new_session_lock("abc", UPDATED_BY_LAPTOP, Utc::now()));
+        assert_eq!(payload_fingerprint(&base), payload_fingerprint(&same));
+
+        let mut changed_level = base.clone();
+        changed_level.cards[0].level = 4;
+        assert_ne!(payload_fingerprint(&base), payload_fingerprint(&changed_level));
+
+        let mut changed_day = base.clone();
+        changed_day.completed_days = vec!["2026-11-30".to_string()];
+        assert_ne!(payload_fingerprint(&base), payload_fingerprint(&changed_day));
+
+        let mut reordered =
+            build_sync_file(&[flashcard(2, false), flashcard(1, false)], 0, &[], None);
+        let mut sorted = reordered.clone();
+        sorted.cards.reverse();
+        assert_eq!(payload_fingerprint(&reordered), payload_fingerprint(&sorted));
+        reordered.cards[0].id = 3;
+        assert_ne!(payload_fingerprint(&reordered), payload_fingerprint(&sorted));
     }
 
     #[test]

@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
 import { Card } from "../../../components/ui/Card";
-import { Plus, Wand2 } from "lucide-react";
-import { filterHanziInput } from "../../../lib/utils";
+import { Check, Plus, Wand2 } from "lucide-react";
+import { cn, filterHanziInput } from "../../../lib/utils";
 import { convertPinyin } from "../../../lib/pinyin";
 
 interface AddCardFormProps {
@@ -15,6 +15,23 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
   const [pinyin, setPinyin] = useState("");
   const [meaning, setMeaning] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const [isReturning, setIsReturning] = useState(false);
+  const hanziInputRef = useRef<HTMLInputElement>(null);
+  const successTimer = useRef<number | null>(null);
+  const returnTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (successTimer.current !== null) {
+        window.clearTimeout(successTimer.current);
+      }
+      if (returnTimer.current !== null) {
+        window.clearTimeout(returnTimer.current);
+      }
+    },
+    [],
+  );
 
   const handleAdd = async () => {
     if (!hanzi) return;
@@ -28,6 +45,24 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
       setHanzi("");
       setPinyin("");
       setMeaning("");
+      hanziInputRef.current?.focus();
+
+      setJustAdded(true);
+      setIsReturning(false);
+      if (successTimer.current !== null) {
+        window.clearTimeout(successTimer.current);
+      }
+      if (returnTimer.current !== null) {
+        window.clearTimeout(returnTimer.current);
+      }
+      successTimer.current = window.setTimeout(() => {
+        setJustAdded(false);
+        setIsReturning(true);
+        returnTimer.current = window.setTimeout(
+          () => setIsReturning(false),
+          380,
+        );
+      }, 1500);
     } finally {
       setIsSubmitting(false);
     }
@@ -45,11 +80,15 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
   };
 
   return (
-    <Card variant="flat" className="p-4">
+    <Card
+      variant="flat"
+      className={cn("p-4", justAdded && "add-card-success")}
+    >
       <div className="flex flex-col lg:flex-row gap-3">
         <div className="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div className="sm:col-span-5">
             <Input
+              ref={hanziInputRef}
               placeholder="汉字 - Nhập chữ Hán"
               value={hanzi}
               onChange={(e) => setHanzi(filterHanziInput(e.target.value))}
@@ -89,10 +128,40 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
         <Button
           onClick={handleAdd}
           disabled={!hanzi || isSubmitting}
-          className="h-12 w-full lg:w-auto lg:px-6 text-base shrink-0"
+          className={cn(
+            "group h-12 w-full lg:w-auto lg:min-w-[10.5rem] lg:px-6 text-base shrink-0 transition-[background-color,color,opacity,box-shadow] duration-300",
+            justAdded &&
+              "bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-100 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400",
+            isReturning && "success-return",
+          )}
         >
-          <Plus className="w-4 h-4 lg:mr-2" />
-          <span className="hidden lg:inline">Thêm thẻ</span>
+          <span className="relative flex h-4 w-4 shrink-0 items-center justify-center lg:mr-2">
+            <Check
+              aria-hidden={!justAdded}
+              strokeWidth={2.5}
+              className={cn(
+                "absolute h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                justAdded
+                  ? "success-pop scale-100 rotate-0 opacity-100"
+                  : "scale-50 -rotate-90 opacity-0",
+              )}
+            />
+            <Plus
+              aria-hidden={justAdded}
+              className={cn(
+                "absolute h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                justAdded
+                  ? "scale-50 rotate-90 opacity-0"
+                  : "scale-100 rotate-0 opacity-100 group-hover:rotate-90",
+              )}
+            />
+          </span>
+          <span
+            key={justAdded ? "added" : "add"}
+            className="success-label hidden lg:inline"
+          >
+            {justAdded ? "Đã thêm" : isSubmitting ? "Đang thêm…" : "Thêm thẻ"}
+          </span>
         </Button>
       </div>
     </Card>

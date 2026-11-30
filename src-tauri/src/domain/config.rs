@@ -55,6 +55,10 @@ pub struct AppConfig {
     /// Web dùng danh sách này để mở khóa ngày kế tiếp.
     #[serde(default)]
     pub sync_completed_days: Vec<String>,
+    /// Dấu vân tay của snapshot laptop đã đẩy thành công gần nhất. Khi đóng
+    /// app, nếu dữ liệu hiện tại vẫn khớp dấu này thì bỏ qua upload.
+    #[serde(default)]
+    pub sync_last_push_fingerprint: Option<String>,
 }
 
 impl Default for AppConfig {
@@ -70,6 +74,7 @@ impl Default for AppConfig {
             sync_applied_version: None,
             sync_client_id: None,
             sync_completed_days: Vec::new(),
+            sync_last_push_fingerprint: None,
         }
     }
 }
@@ -161,5 +166,6 @@ mod tests {
         assert!(config.sync_applied_version.is_none());
         assert!(config.sync_client_id.is_none());
         assert!(config.sync_completed_days.is_empty());
+        assert!(config.sync_last_push_fingerprint.is_none());
     }
 }

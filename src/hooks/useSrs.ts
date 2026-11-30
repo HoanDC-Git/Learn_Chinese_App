@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useQuery } from "@tanstack/react-query";
-import type { SrsStatistics } from "../types";
+import type { SrsStatistics, StudyDayPlan } from "../types";
 
 interface DailyPlan {
   date: string;
@@ -38,5 +38,28 @@ export function useSrs() {
     },
     reviewPlan: reviewPlan || [],
     isLoading,
+  };
+}
+
+/**
+ * Ba ngày học gần nhất cho màn Ôn tập. Tách khỏi useSrs để Dashboard không
+ * phải tải thêm dữ liệu không dùng tới.
+ */
+export function useStudyDayPlans() {
+  const {
+    data: studyDayPlans,
+    isLoading: isLoadingStudyDays,
+    refetch: refetchStudyDays,
+  } = useQuery({
+    queryKey: ["srs", "studyDayPlans"],
+    queryFn: () => invoke<StudyDayPlan[]>("get_study_day_plans"),
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: true,
+  });
+
+  return {
+    studyDayPlans: studyDayPlans || [],
+    isLoadingStudyDays,
+    refetchStudyDays,
   };
 }

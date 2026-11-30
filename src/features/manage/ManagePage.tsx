@@ -30,6 +30,8 @@ export function ManagePage() {
   const [batchProgress, setBatchProgress] = useState({ current: 0, total: 0 });
   const [audioStatus, setAudioStatus] = useState<Record<number, boolean>>({});
   const batchCancelRef = useRef(false);
+  const [justAddedId, setJustAddedId] = useState<number | null>(null);
+  const addedHighlightTimer = useRef<number | null>(null);
 
   const [sortField, setSortField] = useState<SortField>("date_added");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
@@ -42,6 +44,15 @@ export function ManagePage() {
   const [isSearching, setIsSearching] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const debouncedSearch = useDebounce(search, 300);
+
+  useEffect(
+    () => () => {
+      if (addedHighlightTimer.current !== null) {
+        window.clearTimeout(addedHighlightTimer.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (activeTab !== "manage") return;
@@ -99,8 +110,19 @@ export function ManagePage() {
   }, [allCards]);
 
   const handleAdd = async (card: { hanzi: string; pinyin?: string; meaning?: string }) => {
-    await createFlashcard(card);
+    const created = await createFlashcard(card);
     setRefreshTrigger((prev) => prev + 1);
+
+    // Thẻ mới thường nằm ở đầu trang 0 (sắp theo ngày thêm); giữ id để
+    // hàng tương ứng lóe sáng một nhịp rồi tắt.
+    setJustAddedId(created.id);
+    if (addedHighlightTimer.current !== null) {
+      window.clearTimeout(addedHighlightTimer.current);
+    }
+    addedHighlightTimer.current = window.setTimeout(
+      () => setJustAddedId(null),
+      2600,
+    );
   };
 
   const handleDelete = async (id: number) => {
@@ -236,6 +258,7 @@ export function ManagePage() {
           cards={loadedCards}
           audioStatus={audioStatus}
           playingId={playingId}
+          highlightId={justAddedId}
           isSearching={isSearching}
           sortField={sortField}
           sortOrder={sortOrder}

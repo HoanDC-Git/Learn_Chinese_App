@@ -1,4 +1,5 @@
 import { cn } from "../../lib/utils";
+import { RippleButton } from "./Ripple";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -15,7 +16,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   return (
-    <button
+    <RippleButton
       className={cn(
         "inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none",
         {
@@ -34,6 +35,6 @@ export function Button({
       {...props}
     >
       {children}
-    </button>
+    </RippleButton>
   );
 }

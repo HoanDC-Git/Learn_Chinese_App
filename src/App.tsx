@@ -40,6 +40,9 @@ function AppContent() {
           appQueryClient.invalidateQueries({ queryKey: ["srs"] });
           console.info(`Auto sync: applied ${status.applied_results} phone results`);
         }
+        // Ngày hoàn thành từ thiết bị kia cũng có thể vừa đổi dù không có
+        // kết quả ôn nào cần áp vào DB.
+        appQueryClient.invalidateQueries({ queryKey: ["srs", "studyDayPlans"] });
       })
       .catch((error) => {
         // Im lặng khi chưa cấu hình/mất mạng — panel Đồng bộ sẽ báo lỗi cụ thể.

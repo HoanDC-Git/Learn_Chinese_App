@@ -1,4 +1,5 @@
-import { Flashcard } from "./Flashcard";
+import { useState } from "react";
+import { Flashcard, type CardFlipDirection } from "./Flashcard";
 import { useFlashcardStore } from "../../../stores";
 import type { Flashcard as FlashcardType } from "../../../types";
 import { useTts } from "../../../hooks";
@@ -20,11 +21,18 @@ export function FlashcardList({ cards }: FlashcardListProps) {
     advanceAfterReview,
     lastReview,
     undoResult,
+    sessionDayKey,
   } = useFlashcardStore();
 
   const { recordReview } = useFlashcards();
   const { generateAudio, playAudio } = useTts();
   const queryClient = useQueryClient();
+
+  const [flip, setFlip] = useState<{
+    token: number;
+    direction: CardFlipDirection | null;
+  }>({ token: 0, direction: null });
+  const [audioCardId, setAudioCardId] = useState<number | null>(null);
 
   const currentCard = cards[currentIndex];
   if (!currentCard || !sessionActive) return null;
@@ -35,9 +43,12 @@ export function FlashcardList({ cards }: FlashcardListProps) {
   // kia có thể bắt đầu. Lỗi mạng không chặn UI; khóa sẽ tự hết hạn.
   const finishSessionSync = () => {
     if (!isLastCard) return;
-    void invoke("sync_mark_day_completed").catch((e) =>
-      console.warn("Không lưu được ngày hoàn thành:", e),
-    );
+    // Đánh dấu đúng ngày vừa học (có thể là ngày mai/ngày kia), rồi mới mở
+    // khóa ngày kế tiếp trên màn chọn ngày.
+    void invoke<string | null>("sync_mark_day_completed", { day: sessionDayKey })
+      .catch((e) => console.warn("Không lưu được ngày hoàn thành:", e))
+      // Kể cả khi cloud lỗi, local đã có dấu ngày nên vẫn phải mở khóa UI.
+      .finally(() => queryClient.invalidateQueries({ queryKey: ["srs"] }));
     void invoke("sync_release_session").catch((e) =>
       console.warn("Không trả được khóa phiên học:", e),
     );
@@ -47,6 +58,9 @@ export function FlashcardList({ cards }: FlashcardListProps) {
     recordResult(true);
     await recordReview({ cardId: currentCard.id, remembered: true });
     finishSessionSync();
+    // Đổi token cùng lúc với currentIndex để thẻ kế tiếp lật vào ngay,
+    // không lật nhầm thẻ cũ rồi mới đổi nội dung.
+    setFlip((current) => ({ token: current.token + 1, direction: "remember" }));
     advanceAfterReview();
   };
 
@@ -54,6 +68,7 @@ export function FlashcardList({ cards }: FlashcardListProps) {
     recordResult(false);
     await recordReview({ cardId: currentCard.id, remembered: false });
     finishSessionSync();
+    setFlip((current) => ({ token: current.token + 1, direction: "forget" }));
     advanceAfterReview();
   };
 
@@ -68,15 +83,28 @@ export function FlashcardList({ cards }: FlashcardListProps) {
       queryClient.invalidateQueries({ queryKey: ["flashcards"] });
       queryClient.invalidateQueries({ queryKey: ["srs", "statistics"] });
       undoResult();
+      setFlip((current) => ({ token: current.token + 1, direction: "undo" }));
     } catch (e) {
       console.error("Failed to undo review:", e);
     }
   };
 
   const handlePlayAudio = async () => {
-    const result = await generateAudio(currentCard.hanzi);
-    if (result.success) {
-      await playAudio(result.audio_path, 300);
+    if (audioCardId === currentCard.id) return;
+
+    const cardId = currentCard.id;
+    setAudioCardId(cardId);
+    try {
+      const result = await generateAudio(currentCard.hanzi);
+      if (result.success) {
+        await playAudio(result.audio_path, 300);
+      }
+    } catch (error) {
+      console.error("Lỗi phát âm thanh:", error);
+    } finally {
+      // Chỉ tắt sóng nếu vẫn đang ở đúng thẻ đã bấm; chuyển thẻ thì icon
+      // của thẻ mới không được kế thừa trạng thái đang phát.
+      setAudioCardId((current) => (current === cardId ? null : current));
     }
   };
 
@@ -92,6 +120,9 @@ export function FlashcardList({ cards }: FlashcardListProps) {
       onPlayAudio={handlePlayAudio}
       canUndo={canUndo}
       onUndo={handleUndo}
+      flipToken={flip.token}
+      flipDirection={flip.direction}
+      isPlayingAudio={audioCardId === currentCard.id}
     />
   );
 }

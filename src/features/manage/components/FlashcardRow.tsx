@@ -8,12 +8,11 @@ import {
   X,
   Pencil,
   Trash2,
-  Loader2,
   FileAudio,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
-import { getMasteryLabel, filterHanziInput } from "../../../lib/utils";
+import { AudioWaveIcon } from "../../../components/ui/AudioWaveIcon";
+import { RippleButton } from "../../../components/ui/Ripple";
+import { cn, getMasteryLabel, filterHanziInput } from "../../../lib/utils";
 import { convertPinyin } from "../../../lib/pinyin";
 import { ScriptText } from "../../../components/ui/ScriptText";
 import type { Flashcard } from "../../../types";
@@ -23,6 +22,7 @@ interface FlashcardRowProps {
   card: Flashcard;
   hasAudio: boolean;
   isGenerating: boolean;
+  highlight?: boolean;
   onPlayAudio: (cardId: number, text: string) => Promise<void>;
   onDeleteAudio: (cardId: number, text: string) => Promise<void>;
   onDelete: (cardId: number) => Promise<void>;
@@ -36,6 +36,7 @@ export const FlashcardRow = memo(function FlashcardRow({
   card,
   hasAudio,
   isGenerating,
+  highlight = false,
   onPlayAudio,
   onDeleteAudio,
   onDelete,
@@ -148,27 +149,37 @@ export const FlashcardRow = memo(function FlashcardRow({
         <>
           <td className="py-3.5 px-1 text-center">
             {isGenerating ? (
-              <Loader2 className="w-[22px] h-[22px] animate-spin mx-auto text-accent" />
+              <span className="mx-auto flex items-center justify-center p-2 text-accent">
+                <AudioWaveIcon
+                  playing
+                  className="w-[22px] h-[22px]"
+                />
+              </span>
             ) : hasAudio ? (
-              <button
+              <RippleButton
                 onClick={() => onPlayAudio(card.id, card.hanzi)}
                 className="p-2 rounded-lg transition-all duration-200 mx-auto flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-accent hover:scale-110 active:scale-95 cursor-pointer"
                 title="Phát âm thanh"
               >
-                <Volume2 className="w-[22px] h-[22px]" />
-              </button>
+                <AudioWaveIcon className="w-[22px] h-[22px]" />
+              </RippleButton>
             ) : (
-              <button
+              <RippleButton
                 onClick={() => onPlayAudio(card.id, card.hanzi)}
                 className="p-2 rounded-lg transition-all duration-200 mx-auto flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-accent hover:scale-110 active:scale-95 cursor-pointer"
                 title="Tạo và phát âm thanh"
               >
-                <VolumeX className="w-[22px] h-[22px]" />
-              </button>
+                <AudioWaveIcon muted className="w-[22px] h-[22px]" />
+              </RippleButton>
             )}
           </td>
           <td className="py-3.5 px-4">
-            <div className="flex flex-col gap-0.5">
+            <div
+              className={cn(
+                "flex flex-col gap-0.5",
+                highlight && "card-added-highlight",
+              )}
+            >
               <ScriptText
                 text={card.hanzi}
                 className="text-2xl text-zinc-900 dark:text-zinc-100 select-none"
