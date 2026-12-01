@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
 import { Card } from "../../../components/ui/Card";
@@ -9,6 +10,10 @@ import { convertPinyin } from "../../../lib/pinyin";
 interface AddCardFormProps {
   onAdd: (card: { hanzi: string; pinyin?: string; meaning?: string }) => Promise<void>;
 }
+
+/** Thời gian chuyển màu/icon, giữ trạng thái xanh, rồi quay về. */
+const SUCCESS_TRANSITION_MS = 900;
+const SUCCESS_HOLD_MS = 1500;
 
 export function AddCardForm({ onAdd }: AddCardFormProps) {
   const [hanzi, setHanzi] = useState("");
@@ -60,9 +65,9 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
         setIsReturning(true);
         returnTimer.current = window.setTimeout(
           () => setIsReturning(false),
-          380,
+          SUCCESS_TRANSITION_MS,
         );
-      }, 1500);
+      }, SUCCESS_TRANSITION_MS + SUCCESS_HOLD_MS);
     } finally {
       setIsSubmitting(false);
     }
@@ -128,8 +133,13 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
         <Button
           onClick={handleAdd}
           disabled={!hanzi || isSubmitting}
+          style={
+            {
+              "--success-duration": `${SUCCESS_TRANSITION_MS}ms`,
+            } as CSSProperties
+          }
           className={cn(
-            "group h-12 w-full lg:w-auto lg:min-w-[10.5rem] lg:px-6 text-base shrink-0 transition-[background-color,color,opacity,box-shadow] duration-300",
+            "group h-12 w-full lg:w-auto lg:min-w-[10.5rem] lg:px-6 text-base shrink-0 transition-[background-color,color,opacity,box-shadow] duration-[var(--success-duration)] ease-[cubic-bezier(0.65,0,0.35,1)]",
             justAdded &&
               "bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-100 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400",
             isReturning && "success-return",
@@ -140,7 +150,7 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
               aria-hidden={!justAdded}
               strokeWidth={2.5}
               className={cn(
-                "absolute h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                "absolute h-4 w-4 transition-all duration-[var(--success-duration)] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none",
                 justAdded
                   ? "success-pop scale-100 rotate-0 opacity-100"
                   : "scale-50 -rotate-90 opacity-0",
@@ -149,7 +159,7 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
             <Plus
               aria-hidden={justAdded}
               className={cn(
-                "absolute h-4 w-4 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                "absolute h-4 w-4 transition-all duration-[var(--success-duration)] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none",
                 justAdded
                   ? "scale-50 rotate-90 opacity-0"
                   : "scale-100 rotate-0 opacity-100 group-hover:rotate-90",

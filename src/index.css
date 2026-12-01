@@ -62,15 +62,15 @@
   }
 
   .card-flip-remember {
-    animation: card-flip-remember 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: card-flip-remember 615ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
 
   .card-flip-forget {
-    animation: card-flip-forget 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: card-flip-forget 615ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
 
   .card-flip-undo {
-    animation: card-flip-undo 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: card-flip-undo 560ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
 
   /* Loang tại điểm bấm, nằm dưới chữ nhưng trên nền nút. */
@@ -122,19 +122,22 @@
   }
 
   .add-card-success {
-    animation: add-card-success 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: add-card-success 1200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .success-pop {
-    animation: success-pop 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: success-pop var(--success-duration, 900ms)
+      cubic-bezier(0.65, 0, 0.35, 1);
   }
 
   .success-label {
-    animation: success-label 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: success-label var(--success-duration, 900ms)
+      cubic-bezier(0.65, 0, 0.35, 1);
   }
 
   .success-return {
-    animation: success-return 380ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: success-return var(--success-duration, 900ms)
+      cubic-bezier(0.65, 0, 0.35, 1);
   }
 }
 
