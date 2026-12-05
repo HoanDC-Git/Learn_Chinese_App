@@ -137,6 +137,7 @@ export function HanziHover({ text, className, style }: HanziHoverProps) {
             return (
               <span
                 key={index}
+                lang={isCjk(char) ? "zh-CN" : undefined}
                 className={cn(
                   "rounded transition-colors",
                   isCjk(char) ? "font-hanzi" : "font-sans",

@@ -81,7 +81,7 @@ export function DashboardPage() {
       icon: BookOpen,
       trend: (
         <span className="text-emerald-500 font-medium flex items-center">
-          {statistics.total_cards_trend > 0 ? `+${statistics.total_cards_trend}` : "0"} thẻ <span className="ml-1 text-zinc-400 dark:text-zinc-500">so với tuần trước</span>
+          {statistics.total_cards_trend > 0 ? `+${statistics.total_cards_trend}` : "0"} thẻ <span className="ml-1 text-zinc-500 dark:text-zinc-400">so với tuần trước</span>
         </span>
       ),
     },
@@ -102,7 +102,7 @@ export function DashboardPage() {
       icon: Target,
       trend: (
         <span className="text-emerald-500 font-medium flex items-center">
-          {statistics.mastered_cards_trend > 0 ? `+${statistics.mastered_cards_trend}` : "0"} thẻ <span className="ml-1 text-zinc-400 dark:text-zinc-500">so với tuần trước</span>
+          {statistics.mastered_cards_trend > 0 ? `+${statistics.mastered_cards_trend}` : "0"} thẻ <span className="ml-1 text-zinc-500 dark:text-zinc-400">so với tuần trước</span>
         </span>
       ),
     },
@@ -168,7 +168,7 @@ export function DashboardPage() {
                       <Icon className={cn("w-6 h-6", stat.highlight ? "text-amber-500" : "text-zinc-500 dark:text-zinc-400")} />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">{stat.label}</p>
+                      <p className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{stat.label}</p>
                       <p className="text-3xl font-bold mt-0.5 text-zinc-900 dark:text-zinc-100">{stat.value}</p>
                     </div>
                   </div>
@@ -232,7 +232,7 @@ export function DashboardPage() {
               <div className="flex flex-col h-56 justify-between">
                 <div className="flex items-stretch gap-4 h-40">
                   {/* Y Axis Labels */}
-                  <div className="flex flex-col justify-between text-sm font-medium text-zinc-400 dark:text-zinc-500 h-[136px] pr-2 w-10 text-right select-none">
+                  <div className="flex flex-col justify-between text-sm font-medium text-zinc-500 dark:text-zinc-400 h-[136px] pr-2 w-10 text-right select-none">
                     {yAxisValues.map((val) => (
                       <span key={val}>{val}</span>
                     ))}
@@ -279,7 +279,7 @@ export function DashboardPage() {
                       <span className="text-sm font-semibold whitespace-nowrap text-zinc-500 dark:text-zinc-400">
                         {day.day_label}
                       </span>
-                      <span className="text-sm text-zinc-400 dark:text-zinc-500 mt-0.5">
+                      <span className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
                         {day.date.split('-').slice(1).reverse().join('/')}
                       </span>
                     </div>

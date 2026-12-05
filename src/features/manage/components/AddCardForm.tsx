@@ -23,6 +23,7 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
   const [justAdded, setJustAdded] = useState(false);
   const [isReturning, setIsReturning] = useState(false);
   const hanziInputRef = useRef<HTMLInputElement>(null);
+  const isComposingRef = useRef(false);
   const successTimer = useRef<number | null>(null);
   const returnTimer = useRef<number | null>(null);
 
@@ -74,6 +75,8 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Enter dùng để chốt ứng viên IME, không phải để thêm thẻ.
+    if (isComposingRef.current || e.nativeEvent.isComposing) return;
     if (e.key === "Enter" && hanzi) {
       handleAdd();
     }
@@ -96,7 +99,20 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
               ref={hanziInputRef}
               placeholder="汉字 - Nhập chữ Hán"
               value={hanzi}
-              onChange={(e) => setHanzi(filterHanziInput(e.target.value))}
+              onChange={(e) =>
+                setHanzi(
+                  isComposingRef.current
+                    ? e.target.value
+                    : filterHanziInput(e.target.value),
+                )
+              }
+              onCompositionStart={() => {
+                isComposingRef.current = true;
+              }}
+              onCompositionEnd={(e) => {
+                isComposingRef.current = false;
+                setHanzi(filterHanziInput(e.currentTarget.value));
+              }}
               onKeyDown={handleKeyDown}
               className="font-mixed text-[22px] h-12 w-full"
             />
@@ -108,7 +124,7 @@ export function AddCardForm({ onAdd }: AddCardFormProps) {
                 value={pinyin}
                 onChange={(e) => setPinyin(e.target.value)}
                 onKeyDown={handleKeyDown}
-                className="text-base h-12 text-accent font-semibold flex-1 min-w-0"
+                className="text-base h-12 text-indigo-600 dark:text-sky-400 font-semibold flex-1 min-w-0"
               />
               <Button
                 variant="secondary"

@@ -34,6 +34,22 @@
     @apply bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased;
     font-family: "Noto Sans", "Inter", "Segoe UI", "Arial", sans-serif;
   }
+
+  /* Keyboard focus for native controls that don't use RippleButton. */
+  button:not(.ripple-button):not(.custom-focus):focus-visible,
+  a:focus-visible,
+  [role="button"]:not(.ripple-button):focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid theme(colors.zinc.500);
+    outline-offset: 2px;
+  }
+
+  .dark button:not(.ripple-button):not(.custom-focus):focus-visible,
+  .dark a:focus-visible,
+  .dark [role="button"]:not(.ripple-button):focus-visible,
+  .dark [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline-color: theme(colors.zinc.400);
+  }
 }
 
 @layer components {

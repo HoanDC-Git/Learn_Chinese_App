@@ -94,7 +94,7 @@ export function DecompositionTreeNode({
           </span>
         )}
         
-        <span className="text-5xl font-hanzi font-bold leading-normal text-zinc-900 dark:text-zinc-100 tracking-wide mt-1">
+        <span lang="zh-CN" className="text-5xl font-hanzi font-bold leading-normal text-zinc-900 dark:text-zinc-100 tracking-wide mt-1">
           {node.character}
         </span>
         

@@ -107,10 +107,10 @@ export function TrashPage() {
                     key={item.id}
                     className="border-b transition-colors border-zinc-100 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
                   >
-                    <td className="py-2.5 px-3 font-hanzi text-lg text-zinc-900 dark:text-zinc-100">{item.hanzi}</td>
-                    <td className="py-2.5 px-3 text-indigo-600 dark:text-sky-400 font-semibold">{item.pinyin || <span className="text-zinc-400 dark:text-zinc-600">—</span>}</td>
+                    <td lang="zh-CN" className="py-2.5 px-3 font-hanzi text-lg text-zinc-900 dark:text-zinc-100">{item.hanzi}</td>
+                    <td className="py-2.5 px-3 text-indigo-600 dark:text-sky-400 font-semibold">{item.pinyin || <span className="text-zinc-500 dark:text-zinc-400">—</span>}</td>
                     <td className="py-2.5 px-3 max-w-xs truncate text-zinc-700 dark:text-zinc-300">
-                      {item.meaning || <span className="text-zinc-400 dark:text-zinc-600">—</span>}
+                      {item.meaning || <span className="text-zinc-500 dark:text-zinc-400">—</span>}
                     </td>
                     <td className="py-2.5 px-3 flex justify-center">
                       <Badge className={`w-24 justify-center whitespace-nowrap ${badgeClasses[item.level] || badgeClasses[0]}`}>

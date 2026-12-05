@@ -172,6 +172,7 @@ export function Flashcard({
     const handleKeyDown = (e: KeyboardEvent) => {
       // Prevent handling keys if the Review tab is not active
       if (activeTab !== "review") return;
+      if (e.isComposing) return;
 
       // Do not intercept if the user is typing in an input field
       const target = e.target as HTMLElement;
@@ -237,10 +238,10 @@ export function Flashcard({
               title="Phát âm thanh"
               aria-label="Phát âm thanh"
               className={cn(
-                "flex items-center gap-2 px-3 py-2 -ml-3 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-accent/50",
+                "flex items-center gap-2 px-3 py-2 -ml-3 rounded-full transition-colors",
                 isPlayingAudio
                   ? "text-accent dark:text-accent-light bg-accent/5 dark:bg-accent/10"
-                  : "text-zinc-400 dark:text-zinc-500 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800/60",
+                  : "text-zinc-500 dark:text-zinc-400 hover:text-accent dark:hover:text-accent-light hover:bg-zinc-100 dark:hover:bg-zinc-800/60",
               )}
             >
               <AudioWaveIcon
@@ -292,7 +293,7 @@ export function Flashcard({
                 <div className="flex items-center justify-center gap-2.5">
                   <p
                     style={{ fontSize: `${pinyinFontSizeStep2}px` }}
-                    className="font-semibold text-accent dark:text-accent-light tracking-wide font-sans leading-snug whitespace-nowrap"
+                    className="font-semibold text-indigo-600 dark:text-sky-400 tracking-wide font-sans leading-snug whitespace-nowrap"
                   >
                     {card.pinyin || "—"}
                   </p>
@@ -313,7 +314,7 @@ export function Flashcard({
                 <div className="flex items-center justify-center gap-2 w-full">
                   <p
                     style={{ fontSize: `${pinyinFontSizeStep3}px` }}
-                    className="font-semibold text-accent dark:text-accent-light font-sans whitespace-nowrap"
+                    className="font-semibold text-indigo-600 dark:text-sky-400 font-sans whitespace-nowrap"
                   >
                     {card.pinyin || "—"}
                   </p>
@@ -389,7 +390,7 @@ export function Flashcard({
                   className="w-4 h-4 text-zinc-500 dark:text-zinc-400 transition-transform duration-300 group-hover:-rotate-45"
                 />
                 Hoàn tác
-                <kbd className="inline-flex items-center px-1.5 py-0.5 text-[12px] font-mono rounded-md bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-500 select-none">
+                <kbd className="inline-flex items-center px-1.5 py-0.5 text-[12px] font-mono rounded-md bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 select-none">
                   Ctrl+Z
                 </kbd>
               </RippleButton>

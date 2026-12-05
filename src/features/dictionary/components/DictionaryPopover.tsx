@@ -136,6 +136,7 @@ export function DictionaryPopover({
           >
             <div className="flex items-start justify-between mb-1">
               <h3
+                lang="zh-CN"
                 className={cn(
                   "font-hanzi font-bold text-zinc-900 dark:text-zinc-100",
                   index === 0 ? "text-2xl" : "text-lg",
@@ -160,14 +161,14 @@ export function DictionaryPopover({
             </p>
 
             {result.pos && (
-              <p className="text-sm mb-2 italic text-zinc-400 dark:text-zinc-500">
+              <p className="text-sm mb-2 italic text-zinc-500 dark:text-zinc-400">
                 {result.pos}
               </p>
             )}
 
             {result.meaning_vi && (
               <div className="mb-0.5">
-                <span className="text-sm text-zinc-400 dark:text-zinc-500">
+                <span className="text-sm text-zinc-500 dark:text-zinc-400">
                   VI{" "}
                 </span>
                 <span className="text-sm text-zinc-700 dark:text-zinc-300">
@@ -178,7 +179,7 @@ export function DictionaryPopover({
 
             {result.meaning_en && (
               <div>
-                <span className="text-sm text-zinc-400 dark:text-zinc-500">
+                <span className="text-sm text-zinc-500 dark:text-zinc-400">
                   EN{" "}
                 </span>
                 <span className="text-sm text-zinc-700 dark:text-zinc-300">

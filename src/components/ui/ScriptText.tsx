@@ -30,7 +30,7 @@ export function ScriptText({ text, className, hanziClassName }: ScriptTextProps)
     <span className={className}>
       {runs.map((run, index) =>
         run.cjk ? (
-          <span key={index} className={cn("font-hanzi", hanziClassName)}>
+          <span key={index} lang="zh-CN" className={cn("font-hanzi", hanziClassName)}>
             {run.value}
           </span>
         ) : (

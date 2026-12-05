@@ -64,9 +64,9 @@ export function GrammarTreeNode({
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
       >
         {isExpanded ? (
-          <ChevronDown className="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0" />
+          <ChevronDown className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
         ) : (
-          <ChevronRight className="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0" />
+          <ChevronRight className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
         )}
         <Folder className="w-4 h-4 text-indigo-500 dark:text-sky-500 shrink-0" />
         <span className="truncate">{node.category.title_vi}</span>
@@ -105,7 +105,7 @@ export function GrammarTreeNode({
                 {isLearned ? (
                   <Check className="w-4 h-4 mt-0.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
                 ) : (
-                  <FileText className="w-4 h-4 mt-0.5 shrink-0 text-zinc-400 dark:text-zinc-500" />
+                  <FileText className="w-4 h-4 mt-0.5 shrink-0 text-zinc-500 dark:text-zinc-400" />
                 )}
                 <span className="line-clamp-2">{pt.title_vi}</span>
               </button>

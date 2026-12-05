@@ -65,7 +65,7 @@ export function DecompositionDetails({
 
         {/* Meanings */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 border-l-2 border-cyan-500 pl-1.5 leading-none">Nghĩa tiếng Việt</span>
+          <span className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-l-2 border-cyan-500 pl-1.5 leading-none">Nghĩa tiếng Việt</span>
           <p className="text-base p-3 rounded-xl border leading-relaxed bg-zinc-50/50 dark:bg-zinc-950/20 border-zinc-200/50 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 font-medium">
             {(() => {
               const isRadicalOrVariant = selectedNode.display_type === "Bộ thủ gốc" || selectedNode.type === "variant";
@@ -80,15 +80,15 @@ export function DecompositionDetails({
           <div className="flex flex-col gap-5 border-t pt-5 border-zinc-200 dark:border-zinc-800/60">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 border-l-2 border-cyan-500 pl-1.5 leading-none">Bộ thủ (Radical)</span>
-                <span className="text-lg font-hanzi font-bold px-3.5 py-0.5 rounded-lg border border-zinc-200/60 dark:border-zinc-800 self-start text-zinc-900 dark:text-zinc-100 bg-zinc-100/50 dark:bg-zinc-950/40">
+                <span className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-l-2 border-cyan-500 pl-1.5 leading-none">Bộ thủ (Radical)</span>
+                <span lang="zh-CN" className="text-lg font-hanzi font-bold px-3.5 py-0.5 rounded-lg border border-zinc-200/60 dark:border-zinc-800 self-start text-zinc-900 dark:text-zinc-100 bg-zinc-100/50 dark:bg-zinc-950/40">
                   {selectedNode.radical || "N/A"}
                 </span>
               </div>
 
               {selectedNode.stroke_count != null && (
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 border-l-2 border-cyan-500 pl-1.5 leading-none">Số nét vẽ</span>
+                  <span className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-l-2 border-cyan-500 pl-1.5 leading-none">Số nét vẽ</span>
                   <span className="text-sm font-semibold py-1 px-2.5 rounded-lg self-start text-zinc-500 dark:text-zinc-400 bg-zinc-100/50 dark:bg-zinc-950/40 border border-zinc-200/45 dark:border-zinc-800">
                     {selectedNode.stroke_count} nét
                   </span>
@@ -126,8 +126,8 @@ export function DecompositionDetails({
           <div className="flex flex-col gap-5 border-t pt-5 border-zinc-200 dark:border-zinc-800/60">
             {selectedNode.parent_radical && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 border-l-2 border-cyan-500 pl-1.5 leading-none">Bộ thủ gốc (Parent Radical)</span>
-                <span className="text-xl font-hanzi font-bold px-3.5 py-0.5 rounded-lg border border-zinc-200/60 dark:border-zinc-850 self-start text-zinc-900 dark:text-zinc-100 bg-zinc-100/50 dark:bg-zinc-950/40">
+                <span className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-l-2 border-cyan-500 pl-1.5 leading-none">Bộ thủ gốc (Parent Radical)</span>
+                <span lang="zh-CN" className="text-xl font-hanzi font-bold px-3.5 py-0.5 rounded-lg border border-zinc-200/60 dark:border-zinc-850 self-start text-zinc-900 dark:text-zinc-100 bg-zinc-100/50 dark:bg-zinc-950/40">
                   {selectedNode.parent_radical}
                 </span>
               </div>
@@ -135,7 +135,7 @@ export function DecompositionDetails({
 
             {selectedNode.radical_number != null && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 border-l-2 border-cyan-500 pl-1.5 leading-none">Số Khang Hy</span>
+                <span className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-l-2 border-cyan-500 pl-1.5 leading-none">Số Khang Hy</span>
                 <span className="text-sm font-semibold py-1 px-2.5 rounded-lg self-start text-zinc-500 dark:text-zinc-400 bg-zinc-100/50 dark:bg-zinc-950/40 border border-zinc-200/45 dark:border-zinc-800">
                   #{selectedNode.radical_number}
                 </span>
@@ -144,8 +144,8 @@ export function DecompositionDetails({
 
             {selectedNode.variants && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 border-l-2 border-cyan-500 pl-1.5 leading-none">Biến thể chữ (Variants)</span>
-                <span className="text-xl font-hanzi font-bold px-3.5 py-0.5 rounded-lg border border-zinc-200/60 dark:border-zinc-850 self-start text-zinc-900 dark:text-zinc-100 bg-zinc-100/50 dark:bg-zinc-950/40">
+                <span className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-l-2 border-cyan-500 pl-1.5 leading-none">Biến thể chữ (Variants)</span>
+                <span lang="zh-CN" className="text-xl font-hanzi font-bold px-3.5 py-0.5 rounded-lg border border-zinc-200/60 dark:border-zinc-850 self-start text-zinc-900 dark:text-zinc-100 bg-zinc-100/50 dark:bg-zinc-950/40">
                   {selectedNode.variants}
                 </span>
               </div>
@@ -153,8 +153,8 @@ export function DecompositionDetails({
 
             {selectedNode.simplified && (
               <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 border-l-2 border-cyan-500 pl-1.5 leading-none">Giản thể (Simplified)</span>
-                <span className="text-xl font-hanzi font-bold px-3.5 py-0.5 rounded-lg border border-zinc-200/60 dark:border-zinc-850 self-start text-zinc-900 dark:text-zinc-100 bg-zinc-100/50 dark:bg-zinc-950/40">
+                <span className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 border-l-2 border-cyan-500 pl-1.5 leading-none">Giản thể (Simplified)</span>
+                <span lang="zh-CN" className="text-xl font-hanzi font-bold px-3.5 py-0.5 rounded-lg border border-zinc-200/60 dark:border-zinc-850 self-start text-zinc-900 dark:text-zinc-100 bg-zinc-100/50 dark:bg-zinc-950/40">
                   {selectedNode.simplified}
                 </span>
               </div>

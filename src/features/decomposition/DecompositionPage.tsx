@@ -225,7 +225,7 @@ export function DecompositionPage() {
             Chiết tự chữ Hán
             {activeChar && (
               <div className="flex items-center gap-2.5 ml-1">
-                <span className="text-3xl font-hanzi font-semibold text-cyan-500 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/40 px-2.5 py-0.5 rounded-lg border border-cyan-200/40 dark:border-cyan-800/40 shadow-sm">
+                <span lang="zh-CN" className="text-3xl font-hanzi font-semibold text-cyan-500 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/40 px-2.5 py-0.5 rounded-lg border border-cyan-200/40 dark:border-cyan-800/40 shadow-sm">
                   {activeChar}
                 </span>
                 {treeData?.pinyin && (

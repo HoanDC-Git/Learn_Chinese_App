@@ -54,7 +54,7 @@ function DayCard({ plan, selected, onSelect }: DayCardProps) {
           : `${plan.label}: ${plan.count} thẻ`
       }
       className={cn(
-        "group relative flex min-h-[158px] flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900",
+        "custom-focus group relative flex min-h-[158px] flex-col justify-between rounded-2xl border p-5 text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-900",
         locked
           ? "cursor-not-allowed border-zinc-200/70 bg-zinc-50/70 text-zinc-400 dark:border-zinc-800/60 dark:bg-zinc-900/40 dark:text-zinc-500"
           : "border-zinc-200 bg-white text-zinc-900 shadow-[0_8px_30px_rgb(0,0,0,0.02)] hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-[0_12px_40px_rgba(99,102,241,0.06)] active:scale-[0.99] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-indigo-900/60",
@@ -66,7 +66,7 @@ function DayCard({ plan, selected, onSelect }: DayCardProps) {
       <div className="flex w-full items-start justify-between gap-3">
         <div>
           <span className="text-sm font-semibold tracking-tight">{plan.label}</span>
-          <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
             {formatDayDate(plan.key)}
           </p>
         </div>
@@ -74,7 +74,7 @@ function DayCard({ plan, selected, onSelect }: DayCardProps) {
           className={cn(
             "flex h-8 w-8 items-center justify-center rounded-xl border",
             locked
-              ? "border-zinc-200/70 bg-zinc-100/70 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500"
+              ? "border-zinc-200/70 bg-zinc-100/70 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-400"
               : plan.completed
                 ? "border-emerald-100 bg-emerald-50 text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-400"
                 : "border-indigo-100 bg-indigo-50 text-indigo-600 dark:border-indigo-900/40 dark:bg-indigo-950/30 dark:text-indigo-400",
@@ -95,7 +95,7 @@ function DayCard({ plan, selected, onSelect }: DayCardProps) {
           className={cn(
             "text-4xl font-bold leading-none tracking-tight",
             locked
-              ? "text-zinc-400 dark:text-zinc-500"
+              ? "text-zinc-500 dark:text-zinc-400"
               : plan.completed
                 ? "text-emerald-600 dark:text-emerald-400"
                 : "text-indigo-600 dark:text-indigo-400",
@@ -103,7 +103,7 @@ function DayCard({ plan, selected, onSelect }: DayCardProps) {
         >
           {plan.count}
         </span>
-        <span className="pb-0.5 text-sm text-zinc-400 dark:text-zinc-500">thẻ</span>
+        <span className="pb-0.5 text-sm text-zinc-500 dark:text-zinc-400">thẻ</span>
       </div>
 
       <p
@@ -111,7 +111,7 @@ function DayCard({ plan, selected, onSelect }: DayCardProps) {
           "mt-2 text-xs",
           !locked && plan.completed
             ? "text-emerald-600/80 dark:text-emerald-400/80"
-            : "text-zinc-400 dark:text-zinc-500",
+            : "text-zinc-500 dark:text-zinc-400",
         )}
       >
         {dayStatus(plan)}
@@ -262,7 +262,7 @@ export function ReviewPage() {
       <div className="flex-1 min-h-0 overflow-y-auto pr-1">
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 py-1">
           <div className="flex items-start gap-4">
-            <div className="flex h-14 w-14 shrink-0 select-none items-center justify-center rounded-2xl border border-indigo-100/80 bg-indigo-50/80 font-hanzi text-3xl text-indigo-600 dark:border-indigo-900/40 dark:bg-indigo-950/30 dark:text-indigo-400">
+            <div lang="zh-CN" className="flex h-14 w-14 shrink-0 select-none items-center justify-center rounded-2xl border border-indigo-100/80 bg-indigo-50/80 font-hanzi text-3xl text-indigo-600 dark:border-indigo-900/40 dark:bg-indigo-950/30 dark:text-indigo-400">
               学
             </div>
             <div className="pt-0.5">
@@ -309,7 +309,7 @@ export function ReviewPage() {
           )}
 
           {hasLockedDay && (
-            <p className="text-xs leading-relaxed text-zinc-400 dark:text-zinc-500">
+            <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
               Ngày bị khóa sẽ tự mở khi ngày trước đó được đánh dấu hoàn thành.
             </p>
           )}

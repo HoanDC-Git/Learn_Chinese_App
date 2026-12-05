@@ -465,7 +465,7 @@ export function SyncPanel() {
               Đẩy lên cloud
             </Button>
           </div>
-          <p className="text-sm leading-relaxed text-zinc-400 dark:text-zinc-500 text-center">
+          <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400 text-center">
             “Đồng bộ ngay” kéo kết quả điện thoại về trước, rồi đẩy các thẻ mới
             và thẻ đến hạn hôm nay, ngày mai hoặc ngày kia lên cloud.
           </p>
@@ -610,7 +610,7 @@ export function SyncPanel() {
                 )}
               </div>
 
-              <p className="text-sm leading-relaxed text-zinc-400 dark:text-zinc-500">
+              <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
                 Token chỉ lưu trong <span className="font-mono">data/config.json</span> trên máy
                 này và chỉ gửi tới <span className="font-mono">api.github.com</span>. Token cần
                 quyền <span className="font-medium">Contents: Read and write</span> trên đúng repo
@@ -621,7 +621,7 @@ export function SyncPanel() {
         </div>
 
         {actionBusy && (
-          <div className="mt-4 flex items-center justify-center gap-2 text-sm text-zinc-400 dark:text-zinc-500">
+          <div className="mt-4 flex items-center justify-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
             <Loader2 className="w-4 h-4 animate-spin" />
             Đang trao đổi với GitHub, đừng đóng app…
           </div>

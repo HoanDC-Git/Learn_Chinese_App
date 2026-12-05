@@ -114,7 +114,7 @@ export function DictionaryPage() {
         <div className="flex gap-4">
           <div className="relative flex-1">
             <Search
-              className="transform absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400 dark:text-zinc-500"
+              className="transform absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 dark:text-zinc-400"
             />
             <Input
               placeholder="输入中文 hoặc 汉字..."
@@ -194,6 +194,7 @@ export function DictionaryPage() {
                     <div className="flex-shrink-0 w-56">
                       <div className="flex items-center gap-2">
                         <span
+                          lang="zh-CN"
                           className="text-3xl font-hanzi font-light text-zinc-900 dark:text-zinc-100"
                         >
                           {entry.word}
@@ -216,7 +217,7 @@ export function DictionaryPage() {
                         </RippleButton>
                       </div>
                       {entry.pinyin && (
-                        <p className="text-lg mt-1 text-accent dark:text-accent-light font-semibold">
+                        <p className="text-lg mt-1 text-indigo-600 dark:text-sky-400 font-semibold">
                           {entry.pinyin}
                         </p>
                       )}
@@ -235,7 +236,7 @@ export function DictionaryPage() {
                         </p>
                       )}
                       {entry.meaning_en && (
-                        <p className="text-base mt-0.5 text-zinc-400 dark:text-zinc-500">
+                        <p className="text-base mt-0.5 text-zinc-500 dark:text-zinc-400">
                           {entry.meaning_en}
                         </p>
                       )}

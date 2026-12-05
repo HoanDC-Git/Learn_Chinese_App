@@ -96,7 +96,7 @@ export function GrammarTree({
       {/* Search Input */}
       <div className="p-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
         <div className="relative">
-          <Search className="transform absolute left-2.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-zinc-400 dark:text-zinc-500" />
+          <Search className="transform absolute left-2.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-zinc-500 dark:text-zinc-400" />
           <Input
             placeholder={activeTab === "hsk" ? "Tìm điểm ngữ pháp..." : "Tìm vở ghi cá nhân..."}
             value={searchQuery}
@@ -130,7 +130,7 @@ export function GrammarTree({
               <span className="text-sm">Đang tải danh mục...</span>
             </div>
           ) : filteredTree.length === 0 ? (
-            <div className="text-center py-12 text-sm text-zinc-400 dark:text-zinc-500">
+            <div className="text-center py-12 text-sm text-zinc-500 dark:text-zinc-400">
               {searchQuery ? "Không tìm thấy kết quả" : "Không có dữ liệu cho cấp độ này"}
             </div>
           ) : (
@@ -181,7 +181,7 @@ export function GrammarTree({
                       HSK {note.level || "?"}
                     </span>
                   ) : (
-                    <span className="text-sm px-1 py-0.5 rounded font-bold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400">
+                    <span className="text-sm px-1 py-0.5 rounded font-bold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
                       Tự do
                     </span>
                   )}

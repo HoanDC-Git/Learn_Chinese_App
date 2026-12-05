@@ -209,7 +209,7 @@ export function GrammarDetails({
                 {selectedNote.title || "Vở ghi không tiêu đề"}
               </h3>
               <div className="flex gap-2">
-                <span className="text-sm px-1.5 py-0.5 rounded font-bold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800">
+                <span className="text-sm px-1.5 py-0.5 rounded font-bold uppercase tracking-wider bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
                   Vở ghi tự do
                 </span>
               </div>
@@ -231,7 +231,7 @@ export function GrammarDetails({
 
           {selectedNote.formula && (
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <h4 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 Công thức
               </h4>
               <p className="text-base font-mono bg-amber-50/20 dark:bg-zinc-950 border border-amber-250/20 dark:border-zinc-800/80 px-4 py-2 rounded-xl text-indigo-700 dark:text-sky-400">
@@ -242,7 +242,7 @@ export function GrammarDetails({
 
           {selectedNote.explanation && (
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <h4 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 Giải nghĩa / Cách dùng
               </h4>
               <div className="p-4 rounded-xl bg-zinc-50/60 dark:bg-zinc-950/20 border border-zinc-100 dark:border-zinc-800/40">
@@ -255,7 +255,7 @@ export function GrammarDetails({
 
           {selectedNote.examples && (
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+              <h4 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 Ví dụ cá nhân
               </h4>
               <div className="p-4 rounded-xl bg-white dark:bg-zinc-950/20 border border-zinc-100 dark:border-zinc-800/40 space-y-2.5">
@@ -282,9 +282,9 @@ export function GrammarDetails({
   if (!selectedPoint || !details) {
     return (
       <Card className="flex-1 flex flex-col min-h-0 overflow-hidden bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 rounded-xl p-0">
-        <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-zinc-400 dark:text-zinc-500">
+        <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-zinc-500 dark:text-zinc-400">
           <div className="w-16 h-16 rounded-full bg-zinc-50 dark:bg-zinc-800 flex items-center justify-center mb-4 border border-zinc-100 dark:border-zinc-800">
-            <BookOpen className="w-8 h-8 text-zinc-400 dark:text-zinc-500" />
+            <BookOpen className="w-8 h-8 text-zinc-500 dark:text-zinc-400" />
           </div>
           <h3 className="text-lg font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
             Chi tiết Ngữ pháp
@@ -318,13 +318,13 @@ export function GrammarDetails({
 
         {/* Examples */}
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+          <h3 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
             Các câu ví dụ mẫu ({details.examples.length})
           </h3>
 
           <div className="space-y-3">
             {details.examples.length === 0 ? (
-              <p className="text-sm text-zinc-400 dark:text-zinc-500 italic">
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 italic">
                 Chưa có câu ví dụ nào cho điểm ngữ pháp này.
               </p>
             ) : (
@@ -402,7 +402,7 @@ export function GrammarDetails({
 
               {selectedNote.formula && (
                 <div className="space-y-1">
-                  <span className="text-sm uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <span className="text-sm uppercase font-bold tracking-wider text-zinc-500 dark:text-zinc-400">
                     Công thức cá nhân
                   </span>
                   <p className="text-base font-mono bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 px-3 py-1.5 rounded-lg text-indigo-600 dark:text-sky-400">
@@ -413,7 +413,7 @@ export function GrammarDetails({
 
               {selectedNote.explanation && (
                 <div className="space-y-1">
-                  <span className="text-sm uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <span className="text-sm uppercase font-bold tracking-wider text-zinc-500 dark:text-zinc-400">
                     Giải thích riêng
                   </span>
                   <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-wrap">
@@ -424,7 +424,7 @@ export function GrammarDetails({
 
               {selectedNote.examples && (
                 <div className="space-y-1.5">
-                  <span className="text-sm uppercase font-bold tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <span className="text-sm uppercase font-bold tracking-wider text-zinc-500 dark:text-zinc-400">
                     Ví dụ tự thêm
                   </span>
                   <div className="space-y-1.5 bg-white/50 dark:bg-zinc-900/50 p-3 border border-zinc-100 dark:border-zinc-800/40 rounded-lg">
@@ -444,7 +444,7 @@ export function GrammarDetails({
               )}
             </div>
           ) : (
-            <p className="text-sm text-zinc-400 dark:text-zinc-500 italic">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 italic">
               Bạn chưa thêm ghi chú cá nhân nào cho cấu trúc ngữ pháp này. Hãy nhấp vào "Thêm ghi chú" để ghi lại các mẹo học, công thức hoặc các ví dụ thực tế của riêng bạn.
             </p>
           )}

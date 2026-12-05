@@ -48,7 +48,7 @@ export function FlashcardTable({
 }: FlashcardTableProps) {
   const getSortIcon = (field: SortField) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="w-3.5 h-3.5 inline ml-1 text-zinc-400 dark:text-zinc-500" />;
+      return <ArrowUpDown className="w-3.5 h-3.5 inline ml-1 text-zinc-500 dark:text-zinc-400" />;
     }
     return sortOrder === "asc" ? (
       <ArrowUp className="w-3.5 h-3.5 inline ml-1 text-accent" />

@@ -13,7 +13,7 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 // own hue (-200 fill / -900 text for punch at small sizes). Level 8 (mastered) is a
 // solid hot-red pill with a gold ring as the ultimate-tier marker.
 const LEVEL_STYLES: Record<number, string> = {
-  0: "bg-zinc-100/80 text-zinc-400 border border-dashed border-zinc-300 dark:border-zinc-600 dark:bg-zinc-800/50 dark:text-zinc-500",
+  0: "bg-zinc-100/80 text-zinc-600 border border-dashed border-zinc-300 dark:border-zinc-600 dark:bg-zinc-800/50 dark:text-zinc-300",
   1: "bg-sky-200 text-sky-900 dark:bg-sky-950/60 dark:text-sky-300",
   2: "bg-cyan-200 text-cyan-900 dark:bg-cyan-950/60 dark:text-cyan-300",
   3: "bg-teal-200 text-teal-900 dark:bg-teal-950/60 dark:text-teal-300",
@@ -33,12 +33,12 @@ export function Badge({ className, variant = "default", children, level, ...prop
         "inline-flex items-center justify-center px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap min-w-[80px]",
         levelStyle,
         !levelStyle && {
-          default: "bg-accent/10 text-accent dark:bg-accent/20 dark:text-accent-light",
+          default: "bg-accent/10 text-indigo-700 dark:bg-accent/20 dark:text-indigo-300",
           success: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400",
           warning: "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400",
           error: "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400",
           neutral: "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
-          subtle: "bg-transparent text-zinc-400 dark:text-zinc-500 border border-dashed border-zinc-300 dark:border-zinc-700",
+          subtle: "bg-transparent text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-300 dark:border-zinc-700",
         }[variant],
         className
       )}

@@ -192,7 +192,7 @@ export function HanziWriterAnimator({ character, hex_code }: HanziWriterAnimator
                 onError={() => setHasImage(false)}
               />
             ) : (
-              <span className="text-8xl font-hanzi text-zinc-800 dark:text-zinc-200 opacity-90">
+              <span lang="zh-CN" className="text-8xl font-hanzi text-zinc-800 dark:text-zinc-200 opacity-90">
                 {character}
               </span>
             )}

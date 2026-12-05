@@ -130,8 +130,8 @@ export function DecompositionSearch({
                 className="w-full text-left px-4 py-2.5 flex items-center justify-between transition-all hover:bg-fuchsia-500/5 dark:hover:bg-fuchsia-500/10 group cursor-pointer"
               >
                 <span className="text-xl font-medium text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
-                  <span className="font-hanzi text-2xl group-hover:scale-110 transition-transform duration-200">{char.character}</span>{" "}
-                  <span className="text-sm font-mono font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-500">(Chữ đơn)</span>
+                  <span lang="zh-CN" className="font-hanzi text-2xl group-hover:scale-110 transition-transform duration-200">{char.character}</span>{" "}
+                  <span className="text-sm font-mono font-bold tracking-wider uppercase text-zinc-500 dark:text-zinc-400">(Chữ đơn)</span>
                 </span>
                 <span className="text-sm font-semibold px-2 py-0.5 rounded-md bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800 group-hover:border-fuchsia-300 dark:group-hover:border-fuchsia-900/50">
                   {char.pinyin || "N/A"}
@@ -146,7 +146,7 @@ export function DecompositionSearch({
                 onClick={() => handleSuggestionClick({ word: item.word })}
                 className="w-full text-left px-4 py-3 flex flex-col transition-all hover:bg-fuchsia-500/5 dark:hover:bg-fuchsia-500/10 group cursor-pointer"
               >
-                <span className="font-hanzi text-lg font-semibold text-zinc-950 dark:text-zinc-50 group-hover:text-fuchsia-600 dark:group-hover:text-fuchsia-400 transition-colors">
+                <span lang="zh-CN" className="font-hanzi text-lg font-semibold text-zinc-950 dark:text-zinc-50 group-hover:text-fuchsia-600 dark:group-hover:text-fuchsia-400 transition-colors">
                   {item.word}
                 </span>
                 <div className="flex justify-between text-sm mt-1 text-zinc-500 dark:text-zinc-400 font-sans">
@@ -199,7 +199,7 @@ export function DecompositionSearch({
               className="aspect-square border rounded-xl flex flex-col items-center justify-center border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/50 hover:bg-white dark:bg-zinc-900/30 dark:hover:bg-zinc-850 hover:border-cyan-500 dark:hover:border-cyan-500 hover:shadow-[0_4px_12px_rgba(6,182,212,0.12)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer p-1"
               title={item.label}
             >
-              <span className="font-hanzi text-lg font-bold text-zinc-900 dark:text-zinc-100">{item.char}</span>
+              <span lang="zh-CN" className="font-hanzi text-lg font-bold text-zinc-900 dark:text-zinc-100">{item.char}</span>
               <span className="text-sm font-sans text-zinc-500 dark:text-zinc-500 truncate max-w-full leading-none mt-0.5">{item.label}</span>
             </button>
           ))}

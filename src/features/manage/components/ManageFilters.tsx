@@ -31,7 +31,7 @@ export function ManageFilters({
   return (
     <div className="flex items-center justify-between mb-4 gap-3 select-none">
       <div className="flex items-center gap-3 flex-1">
-        <Search className="w-5 h-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
+        <Search className="w-5 h-5 shrink-0 text-zinc-500 dark:text-zinc-400" />
         <Input
           placeholder="搜索卡片..."
           value={search}
@@ -61,7 +61,7 @@ export function ManageFilters({
               </option>
             ))}
         </select>
-        <ChevronDown className="transform absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none text-zinc-400 dark:text-zinc-500" />
+        <ChevronDown className="transform absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none text-zinc-500 dark:text-zinc-400" />
       </div>
 
       <div className="flex gap-2">

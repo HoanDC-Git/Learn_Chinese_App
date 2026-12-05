@@ -98,6 +98,7 @@ export function Sidebar() {
   return (
     <aside className="w-[76px] flex flex-col items-center border-r bg-zinc-900 border-zinc-800 py-4 gap-1 shrink-0">
       <div
+        lang="zh-CN"
         className="w-11 h-11 rounded-xl bg-accent text-white flex items-center justify-center text-xl font-bold select-none shrink-0 font-hanzi"
         title="Learn Chinese — 学中文"
       >

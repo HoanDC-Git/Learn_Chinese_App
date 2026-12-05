@@ -33,7 +33,7 @@ export function GrammarDetailsHeader({
             HSK {point.level === 7 ? "7-9" : point.level}
           </Badge>
         </div>
-        <h1 className="text-2xl font-bold font-hanzi text-zinc-900 dark:text-zinc-100">
+        <h1 lang="zh-CN" className="text-2xl font-bold font-hanzi text-zinc-900 dark:text-zinc-100">
           {point.title_zh}
         </h1>
         <p className="text-lg font-semibold text-indigo-600 dark:text-sky-400">

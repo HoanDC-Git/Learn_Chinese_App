@@ -90,7 +90,7 @@ export const FlashcardRow = memo(function FlashcardRow({
                 <Input
                   value={editPinyin}
                   onChange={(e) => setEditPinyin(e.target.value)}
-                  className="text-base w-full text-accent dark:text-accent-light font-semibold"
+                  className="text-base w-full text-indigo-600 dark:text-sky-400 font-semibold"
                   placeholder="Pinyin"
                 />
                 <Button
@@ -121,7 +121,7 @@ export const FlashcardRow = memo(function FlashcardRow({
               {getMasteryLabel(card.level)}
             </Badge>
           </td>
-          <td className="py-3.5 px-2 text-center text-sm text-zinc-400 dark:text-zinc-500 hidden xl:table-cell">
+          <td className="py-3.5 px-2 text-center text-sm text-zinc-500 dark:text-zinc-400 hidden xl:table-cell">
             {card.date_added
               ? new Date(card.date_added).toLocaleDateString("vi-VN")
               : "—"}
@@ -137,10 +137,10 @@ export const FlashcardRow = memo(function FlashcardRow({
               </button>
               <button
                 onClick={cancelEdit}
-                className="p-2 rounded-lg transition-all duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 dark:text-zinc-500 hover:scale-110 active:scale-95 cursor-pointer"
+                className="p-2 rounded-lg transition-all duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:scale-110 active:scale-95 cursor-pointer"
                 title="Hủy"
               >
-                <X className="w-[18px] h-[18px] text-zinc-400 dark:text-zinc-500" />
+                <X className="w-[18px] h-[18px] text-zinc-500 dark:text-zinc-400" />
               </button>
             </div>
           </td>
@@ -184,16 +184,16 @@ export const FlashcardRow = memo(function FlashcardRow({
                 text={card.hanzi}
                 className="text-2xl text-zinc-900 dark:text-zinc-100 select-none"
               />
-              <span className="text-[17px] leading-snug text-accent dark:text-accent-light font-semibold">
+              <span className="text-[17px] leading-snug text-indigo-600 dark:text-sky-400 font-semibold">
                 {card.pinyin || (
-                  <span className="text-zinc-400 dark:text-zinc-500">—</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">—</span>
                 )}
               </span>
             </div>
           </td>
           <td className="py-3.5 px-4 text-base text-zinc-500 dark:text-zinc-300">
             {card.meaning || (
-              <span className="text-zinc-400 dark:text-zinc-500">—</span>
+              <span className="text-zinc-500 dark:text-zinc-400">—</span>
             )}
           </td>
           <td className="py-3.5 px-2 text-center">
@@ -204,7 +204,7 @@ export const FlashcardRow = memo(function FlashcardRow({
               {getMasteryLabel(card.level)}
             </Badge>
           </td>
-          <td className="py-3.5 px-2 text-center text-sm text-zinc-400 dark:text-zinc-500 hidden xl:table-cell">
+          <td className="py-3.5 px-2 text-center text-sm text-zinc-500 dark:text-zinc-400 hidden xl:table-cell">
             {card.date_added
               ? new Date(card.date_added).toLocaleDateString("vi-VN")
               : "—"}

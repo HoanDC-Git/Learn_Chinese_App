@@ -50,7 +50,7 @@ export function GrammarExampleCard({
       </RippleButton>
 
       <div className="pr-12">
-        <span className="text-sm font-mono text-zinc-400 dark:text-zinc-500">VÍ DỤ #{index + 1}</span>
+        <span className="text-sm font-mono text-zinc-500 dark:text-zinc-400">VÍ DỤ #{index + 1}</span>
         {example.subgroup_zh && (
           <Badge variant="default" className="ml-2 font-mono text-sm uppercase">
             {example.subgroup_zh}
@@ -58,7 +58,7 @@ export function GrammarExampleCard({
         )}
 
         {/* Chinese Text */}
-        <p className="text-2xl font-hanzi font-light text-zinc-900 dark:text-zinc-100 mt-1 leading-snug">
+        <p lang="zh-CN" className="text-2xl font-hanzi font-light text-zinc-900 dark:text-zinc-100 mt-1 leading-snug">
           {example.sentence_zh}
         </p>
 
@@ -74,7 +74,7 @@ export function GrammarExampleCard({
           {example.sentence_vi}
         </p>
         {showEnglish && example.sentence_en && example.sentence_en !== example.sentence_vi && (
-          <p className="text-base text-zinc-400 dark:text-zinc-500 font-sans">
+          <p className="text-base text-zinc-500 dark:text-zinc-400 font-sans">
             {example.sentence_en}
           </p>
         )}

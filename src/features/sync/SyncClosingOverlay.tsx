@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { Cloud, Loader2 } from "lucide-react";
+import { Cloud } from "lucide-react";
 
 /**
  * Hiện khi Rust bắt đầu auto-push lúc đóng cửa sổ. Cửa sổ sẽ tự đóng sau khi
@@ -40,8 +40,11 @@ export function SyncClosingOverlay() {
     >
       <div className="mx-4 flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl border border-zinc-200/80 bg-white px-6 py-7 text-center shadow-[0_24px_80px_rgba(15,23,42,0.3)] dark:border-zinc-800 dark:bg-zinc-900">
         <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+          <span
+            aria-hidden="true"
+            className="absolute inset-1 rounded-full border-2 border-indigo-200/70 border-t-indigo-500 motion-safe:animate-spin dark:border-indigo-900/70 dark:border-t-indigo-400"
+          />
           <Cloud className="h-6 w-6" />
-          <Loader2 className="absolute -bottom-1 -right-1 h-5 w-5 animate-spin rounded-full bg-white text-indigo-500 dark:bg-zinc-900" />
         </div>
         <div className="space-y-1">
           <p className="text-base font-semibold text-zinc-900 dark:text-zinc-100">

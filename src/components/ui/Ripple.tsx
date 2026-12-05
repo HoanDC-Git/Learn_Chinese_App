@@ -88,7 +88,10 @@ export const RippleButton = forwardRef<HTMLButtonElement, RippleButtonProps>(
     return (
       <button
         ref={ref}
-        className={cn("relative isolate", className)}
+        className={cn(
+          "ripple-button relative isolate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent dark:focus-visible:ring-zinc-400",
+          className,
+        )}
         onClick={(event) => {
           spawn(event);
           onClick?.(event);
