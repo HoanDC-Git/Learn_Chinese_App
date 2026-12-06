@@ -43,11 +43,11 @@ function RailButton({
       onClick={onClick}
       aria-label={label}
       className={cn(
-        "group relative w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer",
-        // hover:z-50 keeps the tooltip above page layers: the hover translate
-        // creates a stacking context that would otherwise trap the tooltip
-        // below page panels (canvas z-10/20/30).
-        "hover:-translate-y-0.5 hover:z-50 focus-visible:z-50 active:scale-95",
+        "group relative w-11 h-11 rounded-xl flex items-center justify-center transition-colors duration-200 cursor-pointer",
+        // hover:z-50 giữ tooltip nổi trên các lớp nội dung (canvas z-10/20/30).
+        // Không translate cả nút: vùng bấm dịch chuyển sẽ làm con trỏ ở mép
+        // dưới vào/ra liên tục, khiến icon và tooltip nhấp nháy.
+        "hover:z-50 focus-visible:z-50",
         isActive
           ? "bg-zinc-800 text-white shadow-[0_4px_16px_rgba(0,0,0,0.25)]"
           : "text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-200"
@@ -56,7 +56,9 @@ function RailButton({
       {isActive && staticMarker && (
         <span className="absolute -left-[13px] top-1/2 -translate-y-1/2 w-1 h-6 rounded-full bg-cyan-400" />
       )}
-      {children}
+      <span className="flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-active:scale-95">
+        {children}
+      </span>
       <span className="pointer-events-none absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-medium px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-100 border border-zinc-700/60 shadow-lg opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 z-50">
         {label}
       </span>

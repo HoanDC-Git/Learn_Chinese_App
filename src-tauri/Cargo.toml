@@ -1,6 +1,6 @@
 [package]
 name = "hoan-hoc-tieng-trung"
-version = "1.1.4"
+version = "1.1.5"
 description = "A modern Chinese learning desktop application with SRS, TTS, and dictionary lookup"
 authors = ["You"]
 edition = "2021"

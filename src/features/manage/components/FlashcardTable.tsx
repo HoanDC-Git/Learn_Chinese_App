@@ -1,15 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { FlashcardRow } from "./FlashcardRow";
 import type { Flashcard } from "../../../types";
 import { TableVirtuoso } from "react-virtuoso";
+import { useRowScrollSnap } from "../useRowScrollSnap";
 
 type SortField = "level" | "date_added";
 type SortOrder = "asc" | "desc";
 
 interface FlashcardTableProps {
   cards: Flashcard[];
+  scrollResetKey: string;
   audioStatus: Record<number, boolean>;
   playingId: number | null;
   highlightId?: number | null;
@@ -27,13 +29,14 @@ interface FlashcardTableProps {
 }
 
 const VirtuosoTableComponents = {
-  Table: (props: any) => <table {...props} className="w-full text-left border-collapse table-fixed select-none" />,
-  TableBody: React.forwardRef<HTMLTableSectionElement, any>((props, ref) => <tbody {...props} ref={ref} className="divide-y divide-zinc-100 dark:divide-zinc-800/40" />),
-  TableRow: (props: any) => <tr {...props} className="border-b transition-colors border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-800/40" />,
+  Table: (props: any) => <table {...props} className="flashcard-table w-full text-left table-fixed select-none" />,
+  TableBody: React.forwardRef<HTMLTableSectionElement, any>((props, ref) => <tbody {...props} ref={ref} />),
+  TableRow: (props: any) => <tr {...props} className="flashcard-row" />,
 };
 
 export function FlashcardTable({
   cards,
+  scrollResetKey,
   audioStatus,
   playingId,
   highlightId,
@@ -46,6 +49,15 @@ export function FlashcardTable({
   onDelete,
   onSave,
 }: FlashcardTableProps) {
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
+  const setScrollerRef = React.useCallback(
+    (ref: HTMLElement | Window | null) => {
+      setScroller(ref instanceof HTMLElement ? ref : null);
+    },
+    [],
+  );
+  useRowScrollSnap(scroller, scrollResetKey);
+
   const getSortIcon = (field: SortField) => {
     if (sortField !== field) {
       return <ArrowUpDown className="w-3.5 h-3.5 inline ml-1 text-zinc-500 dark:text-zinc-400" />;
@@ -63,9 +75,10 @@ export function FlashcardTable({
     >
       <TableVirtuoso
         className="h-full w-full"
+        scrollerRef={setScrollerRef}
         data={cards}
         fixedHeaderContent={() => (
-          <tr className="relative z-10 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-[0_1px_0_0_rgba(0,0,0,0.05)] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.05)]">
+          <tr className="relative z-10 bg-white dark:bg-zinc-900">
             <th className="bg-white dark:bg-zinc-900 py-3.5 px-1 font-semibold text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400 w-14 text-center">
             </th>
             <th className="bg-white dark:bg-zinc-900 py-3.5 px-4 font-semibold text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400 w-[30%]">

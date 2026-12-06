@@ -256,6 +256,7 @@ export function ManagePage() {
 
         <FlashcardTable
           cards={loadedCards}
+          scrollResetKey={`${debouncedSearch}|${page}|${sortField}|${sortOrder}|${filterLevel ?? "all"}`}
           audioStatus={audioStatus}
           playingId={playingId}
           highlightId={justAddedId}
