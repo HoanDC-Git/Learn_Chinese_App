@@ -293,7 +293,7 @@ export function Flashcard({
                 <div className="flex items-center justify-center gap-2.5">
                   <p
                     style={{ fontSize: `${pinyinFontSizeStep2}px` }}
-                    className="font-semibold text-indigo-600 dark:text-sky-400 tracking-wide font-sans leading-snug whitespace-nowrap"
+                    className="font-semibold text-indigo-600 dark:text-sky-400 tracking-wide font-sans leading-snug max-w-full min-w-0 text-balance [overflow-wrap:anywhere]"
                   >
                     {card.pinyin || "—"}
                   </p>
@@ -314,14 +314,14 @@ export function Flashcard({
                 <div className="flex items-center justify-center gap-2 w-full">
                   <p
                     style={{ fontSize: `${pinyinFontSizeStep3}px` }}
-                    className="font-semibold text-indigo-600 dark:text-sky-400 font-sans whitespace-nowrap"
+                    className="font-semibold text-indigo-600 dark:text-sky-400 font-sans leading-snug max-w-full min-w-0 text-balance [overflow-wrap:anywhere]"
                   >
                     {card.pinyin || "—"}
                   </p>
                 </div>
               </div>
 
-              <div className="w-full flex justify-center overflow-hidden py-2">
+              <div className="w-full flex justify-center py-2">
                 <HanziHover
                   text={card.hanzi}
                   className="text-center text-zinc-900 dark:text-zinc-100 tracking-wider font-light"

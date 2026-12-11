@@ -120,14 +120,17 @@ export function HanziHover({ text, className, style }: HanziHoverProps) {
   return (
     <span
       className={cn(
-        "cursor-help select-none inline-flex flex-wrap justify-center",
+        "cursor-help select-none inline-flex flex-wrap justify-center max-w-full min-w-0",
         className,
       )}
       style={style}
       onMouseLeave={handleMouseLeave}
     >
       {groupedChars.map((group) => (
-        <span key={group.id} className="inline-flex whitespace-nowrap">
+        <span
+          key={group.id}
+          className="inline-flex flex-wrap justify-center min-w-0"
+        >
           {group.chars.map(({ char, index }) => {
             const isHighlighted =
               hoverHighlightRange !== null &&
